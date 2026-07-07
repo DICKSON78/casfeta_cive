@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Meeting Type</title>
+</head>
+<body>
+    <h2>Test Meeting Type Dropdown</h2>
+    
+    <select id="meeting_type" name="meeting_type">
+        <option value="">-- Chagua Mkutano --</option>
+        <option value="praise_worship">Jumatatu - Kusifu na Kuabudu</option>
+        <option value="word">Jumanne - Neno</option>
+        <option value="bible_study">Jumatano - Bible Study</option>
+        <option value="word_thursday">Alhamisi - Neno</option>
+        <option value="testimony">Ijumaa - Shuhuda</option>
+        <option value="special">Shughuli Maalum</option>
+    </select>
+
+    <!-- TEST: Simple Special Event Description -->
+    <div id="specialEventDescription" class="hidden" style="background: red; border: 2px solid red; padding: 20px; margin: 20px 0;">
+        <h3 style="color: white; font-size: 20px;">TEST FORM - Maelezo ya Shughuli Maalum</h3>
+        <p style="color: white;">If you can see this red box, the form is working!</p>
+        <textarea id="special_description" name="special_description" rows="3" 
+                  style="width: 100%; padding: 10px;"
+                  placeholder="Andika maelezo hapa..."></textarea>
+    </div>
+
+    <script>
+    // Test the JavaScript logic
+    document.getElementById('meeting_type').addEventListener('change', function() {
+        handleMeetingTypeChange();
+    });
+
+    function handleMeetingTypeChange() {
+        const meetingType = document.getElementById('meeting_type').value;
+        const specialDescriptionDiv = document.getElementById('specialEventDescription');
+        
+        console.log('=== MEETING TYPE CHANGE ===');
+        console.log('Selected value:', meetingType);
+        console.log('Special div element:', specialDescriptionDiv);
+        
+        if (meetingType === 'special') {
+            console.log('SHOWING special description form');
+            specialDescriptionDiv.classList.remove('hidden');
+            specialDescriptionDiv.style.display = 'block';
+        } else {
+            console.log('HIDING special description form');
+            specialDescriptionDiv.classList.add('hidden');
+            specialDescriptionDiv.style.display = 'none';
+        }
+    }
+
+    console.log('Test page loaded successfully!');
+    </script>
+</body>
+</html>

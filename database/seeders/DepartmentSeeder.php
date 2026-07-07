@@ -9,27 +9,57 @@ use Illuminate\Database\Seeder;
 class DepartmentSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
+     * CASFETA Student Fellowship Departments
      */
     public function run(): void
     {
         $departments = [
             [
-                'name' => 'Uhasibu',
-                'slug' => 'uhasibu',
-                'description' => 'Idara ya Uhasibu - Inashughulikia mambo yote ya fedha na hesabu',
+                'name' => 'Uongozi',
+                'slug' => 'uongozi',
+                'description' => 'Idara ya Uongozi - Mwenyekiti, Makatibu, na wasimamizi wa fellowship',
                 'is_active' => true,
             ],
             [
-                'name' => 'Muziki',
-                'slug' => 'muziki',
-                'description' => 'Idara ya Muziki - Kwaya na huduma za uimbaji',
+                'name' => 'Uinjilisti',
+                'slug' => 'uinjilisti',
+                'description' => 'Idara ya Uinjilisti - Kueneza Injili campasini na nje',
                 'is_active' => true,
             ],
             [
-                'name' => 'Ujenzi',
-                'slug' => 'ujenzi',
-                'description' => 'Idara ya Ujenzi - Miradi ya ujenzi na ukarabati',
+                'name' => 'Kwaya',
+                'slug' => 'kwaya',
+                'description' => 'Idara ya Kwaya - Uimbaji na kumsifu Mungu kwa nyimbo',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Maombi',
+                'slug' => 'maombi',
+                'description' => 'Idara ya Maombi - Kuomba na kuombea wanafunzi wenzetu',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Elimu',
+                'slug' => 'elimu',
+                'description' => 'Idara ya Elimu - Mafunzo ya Biblia na usaidizi wa masomo',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Usher',
+                'slug' => 'usher',
+                'description' => 'Idara ya Usher - Kupokea wageni na kusimamia utaratibu',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Media',
+                'slug' => 'media',
+                'description' => 'Idara ya Media - Picha, video, na mawasiliano ya kidijitali',
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Ustawi',
+                'slug' => 'ustawi',
+                'description' => 'Idara ya Ustawi - Kusaidia wanafunzi wenye changamoto mbalimbali',
                 'is_active' => true,
             ],
         ];
@@ -41,6 +71,6 @@ class DepartmentSeeder extends Seeder
             );
         }
 
-        $this->command->info('Departments seeded successfully!');
+        $this->command->info('CASFETA Departments seeded successfully! Total: ' . count($departments));
     }
 }

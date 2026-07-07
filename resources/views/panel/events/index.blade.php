@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Matukio - Mfumo wa Kanisa')
+@section('title', 'Matukio - CASFETA Fellowship')
 @section('page-title', 'Matukio')
-@section('page-subtitle', 'Usimamizi kamili wa matukio ya kanisa')
+@section('page-subtitle', 'Usimamizi wa matukio ya fellowship')
 
 @section('content')
 <div class="space-y-6">
     <!-- Header Section -->
     <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900">Matukio ya Kanisa</h1>
-            <p class="text-gray-600 mt-2">Usimamizi wa ratiba na matukio yote ya kanisa</p>
+            <h1 class="text-3xl font-bold text-gray-900">Matukio ya Fellowship</h1>
+            <p class="text-gray-600 mt-2">Usimamizi wa ratiba na matukio yote ya fellowship</p>
         </div>
-        @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
+        @if(Auth::user()->isMwenyekiti() || Auth::user()->isKatibu())
         <div class="flex flex-wrap gap-3">
             <a href="{{ route('events.index', ['filter' => 'upcoming']) }}"
                class="text-white px-5 py-2.5 rounded-xl transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700">
@@ -33,9 +33,7 @@
         @endif
     </div>
 
-    @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
-    <!-- ADMIN VIEW - Show everything -->
-
+    @if(Auth::user()->isMwenyekiti() || Auth::user()->isKatibu())
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <!-- Total Events -->
@@ -98,8 +96,21 @@
                 <i class="fas fa-filter text-primary-500 mr-2"></i> Chuja Matukio
             </h3>
         </div>
-        <form method="GET" action="{{ route('events.index') }}" data-auto-filter="true" data-ajax-target="#eventsGridContainer" class="space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <form method="GET" action="{{ route('events.index') }}" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <!-- Search -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Tafuta</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-search text-gray-400"></i>
+                        </div>
+                        <input type="text" name="search" value="{{ request('search') }}"
+                               class="pl-10 w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                               placeholder="Tafuta tukio...">
+                    </div>
+                </div>
+
                 <!-- Event Type -->
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Aina ya Tukio</label>
@@ -108,11 +119,11 @@
                         <option value="Ibada" {{ request('event_type') === 'Ibada' ? 'selected' : '' }}>Ibada</option>
                         <option value="Semina" {{ request('event_type') === 'Semina' ? 'selected' : '' }}>Semina</option>
                         <option value="Mkutano" {{ request('event_type') === 'Mkutano' ? 'selected' : '' }}>Mkutano</option>
-                        <option value="Sherehe" {{ request('event_type') === 'Sherehe' ? 'selected' : '' }}>Sherehe</option>
+                        <option value="Fellowship" {{ request('event_type') === 'Fellowship' ? 'selected' : '' }}>Fellowship Night</option>
                         <option value="Kambi" {{ request('event_type') === 'Kambi' ? 'selected' : '' }}>Kambi</option>
                         <option value="Mkesha" {{ request('event_type') === 'Mkesha' ? 'selected' : '' }}>Mkesha</option>
+                        <option value="Uinjilisti" {{ request('event_type') === 'Uinjilisti' ? 'selected' : '' }}>Uinjilisti</option>
                         <option value="Safari" {{ request('event_type') === 'Safari' ? 'selected' : '' }}>Safari</option>
-                        <option value="Tamasha" {{ request('event_type') === 'Tamasha' ? 'selected' : '' }}>Tamasha</option>
                     </select>
                 </div>
 
@@ -130,18 +141,21 @@
                 </div>
             </div>
 
-            <!-- Clear Filter Link -->
-            <div class="flex justify-end pt-2">
+            <!-- Filter Buttons -->
+            <div class="flex justify-end gap-3 pt-2">
                 <a href="{{ route('events.index') }}" class="text-sm text-gray-500 hover:text-primary-600 transition-colors flex items-center gap-1">
                     <i class="fas fa-redo text-xs"></i>
                     <span>Futa Chujio</span>
                 </a>
+                <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all text-sm">
+                    <i class="fas fa-search mr-1"></i> Chuja
+                </button>
             </div>
         </form>
     </div>
     @endif
 
-    <!-- Events Grid (Visible to ALL users) -->
+    <!-- Events Table -->
     <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden" id="eventsGridContainer">
         <!-- Table Header -->
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-6 border-b border-gray-200">
@@ -153,115 +167,136 @@
                     </span>
                 </h3>
             </div>
-            @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
             <div class="mt-3 sm:mt-0">
                 <div class="flex items-center gap-2 text-sm text-gray-600">
                     <i class="fas fa-info-circle text-primary-500"></i>
-                    <span>Angalia au hariri tukio kwa kubofya vitendo</span>
+                    <span>Matukio {{ $events->firstItem() ?? 0 }} - {{ $events->lastItem() ?? 0 }} ya {{ $events->total() }}</span>
                 </div>
             </div>
-            @endif
         </div>
 
-        <!-- Events Grid -->
-        <div class="p-6">
-            @if($events->count() > 0)
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    @foreach($events as $event)
-                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden hover:shadow-lg transition-all duration-300">
-                        <!-- Event Header -->
-                        <div class="p-5 border-b border-gray-200 bg-gradient-to-r from-primary-50 to-white">
-                            <div class="flex justify-between items-start mb-3">
-                                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
-                                    <i class="fas fa-calendar mr-1"></i>
-                                    {{ $event->event_type }}
-                                </span>
-                                <div class="flex items-center gap-2">
-                                    @if($event->is_active)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                        <i class="fas fa-check-circle mr-1"></i>
-                                        Hai
-                                    </span>
-                                    @endif
-                                    @if($event->event_date->isToday())
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 animate-pulse">
-                                        <i class="fas fa-bell mr-1"></i>
-                                        Leo!
-                                    </span>
+        <!-- Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="bg-primary-600 text-white text-sm">
+                        <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
+                            <div class="flex items-center"><i class="fas fa-hashtag mr-2"></i>#</div>
+                        </th>
+                        <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
+                            <div class="flex items-center"><i class="fas fa-calendar-alt mr-2"></i>Tukio</div>
+                        </th>
+                        <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
+                            <div class="flex items-center"><i class="fas fa-tag mr-2"></i>Aina</div>
+                        </th>
+                        <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
+                            <div class="flex items-center"><i class="fas fa-calendar mr-2"></i>Tarehe</div>
+                        </th>
+                        <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
+                            <div class="flex items-center"><i class="fas fa-clock mr-2"></i>Muda</div>
+                        </th>
+                        <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
+                            <div class="flex items-center"><i class="fas fa-map-marker-alt mr-2"></i>Mahali</div>
+                        </th>
+                        <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
+                            <div class="flex items-center"><i class="fas fa-circle mr-2"></i>Hali</div>
+                        </th>
+                        @if(Auth::user()->isMwenyekiti() || Auth::user()->isKatibu())
+                        <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider sticky right-0 bg-primary-600">
+                            <div class="flex items-center"><i class="fas fa-cogs mr-2"></i>Vitendo</div>
+                        </th>
+                        @endif
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($events as $index => $event)
+                    <tr class="bg-white hover:bg-gray-50 transition-all duration-200">
+                        <!-- Number -->
+                        <td class="py-4 px-6 text-sm font-medium text-gray-900">
+                            <span class="font-mono bg-gray-100 px-2 py-1 rounded">{{ $events->firstItem() + $index }}</span>
+                        </td>
+
+                        <!-- Title -->
+                        <td class="py-4 px-6">
+                            <div class="flex items-center">
+                                <div class="h-10 w-10 bg-primary-100 rounded-lg flex items-center justify-center mr-3">
+                                    <i class="fas fa-calendar-check text-primary-600"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-900">{{ $event->title }}</div>
+                                    @if($event->description)
+                                    <div class="text-xs text-gray-500 truncate max-w-[200px]" title="{{ $event->description }}">{{ Str::limit($event->description, 40) }}</div>
                                     @endif
                                 </div>
                             </div>
+                        </td>
 
-                            <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2">{{ $event->title }}</h3>
+                        <!-- Event Type -->
+                        <td class="py-4 px-6 text-sm">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800">
+                                <i class="fas fa-tag mr-1"></i> {{ $event->event_type }}
+                            </span>
+                        </td>
 
-                            <!-- Event Date Badge -->
-                            <div class="flex items-center bg-white px-3 py-2 rounded-lg border border-gray-200">
-                                <div class="text-center mr-3">
-                                    <div class="text-2xl font-bold text-primary-600">{{ $event->event_date->format('d') }}</div>
+                        <!-- Date -->
+                        <td class="py-4 px-6 text-sm text-gray-600">
+                            <div class="flex items-center">
+                                <div class="text-center mr-2 bg-gray-100 rounded px-2 py-1">
+                                    <div class="text-lg font-bold text-primary-600">{{ $event->event_date->format('d') }}</div>
                                     <div class="text-xs text-gray-600">{{ $event->event_date->format('M') }}</div>
                                 </div>
                                 <div>
                                     <div class="font-medium text-gray-900">{{ $event->event_date->format('l') }}</div>
-                                    <div class="text-sm text-gray-600">{{ $event->event_date->format('Y') }}</div>
+                                    <div class="text-xs text-gray-500">{{ $event->event_date->format('Y') }}</div>
                                 </div>
                             </div>
-                        </div>
+                        </td>
 
-                        <!-- Event Details -->
-                        <div class="p-5">
-                            <div class="space-y-3 mb-4">
-                                @if($event->start_time)
-                                <div class="flex items-center text-sm text-gray-600">
-                                    <div class="h-8 w-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-                                        <i class="fas fa-clock text-blue-600"></i>
-                                    </div>
-                                    <div>
-                                        <div class="font-medium text-gray-900">Muda</div>
-                                        <div>{{ date('H:i', strtotime($event->start_time)) }} - {{ date('H:i', strtotime($event->end_time)) }}</div>
-                                    </div>
+                        <!-- Time -->
+                        <td class="py-4 px-6 text-sm text-gray-600">
+                            @if($event->start_time)
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-clock text-gray-400"></i>
+                                    <span>{{ date('H:i', strtotime($event->start_time)) }} - {{ date('H:i', strtotime($event->end_time)) }}</span>
                                 </div>
-                                @endif
-
-                                @if($event->venue)
-                                <div class="flex items-center text-sm text-gray-600">
-                                    <div class="h-8 w-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                                        <i class="fas fa-map-marker-alt text-green-600"></i>
-                                    </div>
-                                    <div>
-                                        <div class="font-medium text-gray-900">Mahali</div>
-                                        <div class="line-clamp-1">{{ $event->venue }}</div>
-                                    </div>
-                                </div>
-                                @endif
-
-                                @if($event->expected_attendance)
-                                <div class="flex items-center text-sm text-gray-600">
-                                    <div class="h-8 w-8 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
-                                        <i class="fas fa-users text-purple-600"></i>
-                                    </div>
-                                    <div>
-                                        <div class="font-medium text-gray-900">Wahudhuriaji</div>
-                                        <div>
-                                            Watarajiwa: {{ $event->expected_attendance }}
-                                            @if($event->actual_attendance)
-                                            | Waliohudhuria: {{ $event->actual_attendance }}
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
-                                @endif
-                            </div>
-
-                            @if($event->description)
-                            <div class="mb-4">
-                                <div class="text-sm font-medium text-gray-900 mb-1">Maelezo</div>
-                                <p class="text-sm text-gray-600 line-clamp-2">{{ $event->description }}</p>
-                            </div>
+                            @else
+                                <span class="text-gray-400">-</span>
                             @endif
+                        </td>
 
-                            <!-- Action Buttons (Only for Admin) -->
-                            @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
-                            <div class="flex gap-2 pt-4 border-t border-gray-200">
+                        <!-- Venue -->
+                        <td class="py-4 px-6 text-sm text-gray-600">
+                            @if($event->venue)
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-map-marker-alt text-gray-400"></i>
+                                    <span class="truncate max-w-[150px]" title="{{ $event->venue }}">{{ $event->venue }}</span>
+                                </div>
+                            @else
+                                <span class="text-gray-400">-</span>
+                            @endif
+                        </td>
+
+                        <!-- Status -->
+                        <td class="py-4 px-6 text-sm">
+                            @if($event->event_date->isPast())
+                                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800 whitespace-nowrap">
+                                    <i class="fas fa-check-circle mr-1"></i>Limepita
+                                </span>
+                            @elseif($event->event_date->isToday())
+                                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 whitespace-nowrap animate-pulse">
+                                    <i class="fas fa-bell mr-1"></i>Leo!
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-green-100 text-green-800 whitespace-nowrap">
+                                    <i class="fas fa-clock mr-1"></i>Linakuja
+                                </span>
+                            @endif
+                        </td>
+
+                        <!-- Actions -->
+                        @if(Auth::user()->isMwenyekiti() || Auth::user()->isKatibu())
+                        <td class="py-4 px-6 text-sm sticky right-0 bg-white">
+                            <div class="flex items-center space-x-2">
                                 <a href="{{ route('events.show', $event->id) }}"
                                    class="h-8 w-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center hover:bg-blue-200 transition-all duration-200"
                                    title="Angalia">
@@ -270,7 +305,7 @@
                                 <a href="{{ route('events.edit', $event->id) }}"
                                    class="h-8 w-8 bg-primary-100 text-primary-600 rounded-lg flex items-center justify-center hover:bg-primary-200 transition-all duration-200"
                                    title="Hariri">
-                                    <i class="fas fa-edit text-sm"></i>
+                                    <i class="fas fa-pencil-alt text-sm"></i>
                                 </a>
                                 <form action="{{ route('events.destroy', $event->id) }}" method="POST" class="inline"
                                       onsubmit="return confirm('Je, una uhakika unataka kufuta tukio hili?');">
@@ -283,59 +318,36 @@
                                     </button>
                                 </form>
                             </div>
+                        </td>
+                        @endif
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="{{ Auth::user()->isMwenyekiti() || Auth::user()->isKatibu() ? 8 : 7 }}" class="py-12 px-6 text-center">
+                            <div class="mx-auto w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
+                                <i class="fas fa-calendar-times text-gray-400 text-2xl"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-900 mb-2">Hakuna Matukio Yaliyopatikana</h3>
+                            <p class="text-gray-500 mb-6">Hakuna matukio yanayolingana na vichujio vyako.</p>
+                            @if(Auth::user()->isMwenyekiti() || Auth::user()->isKatibu())
+                            <a href="{{ route('events.create') }}"
+                               class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all duration-200">
+                                <i class="fas fa-plus mr-2"></i> Ongeza Tukio la Kwanza
+                            </a>
                             @endif
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
-            @else
-                <!-- Empty State -->
-                <div class="text-center py-12">
-                    <div class="mx-auto w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                        <i class="fas fa-calendar-times text-gray-400 text-2xl"></i>
-                    </div>
-                    <h3 class="text-lg font-medium text-gray-900 mb-2">Hakuna Matukio Yaliyopatikana</h3>
-                    <p class="text-gray-500 mb-6">Hakuna matukio yanayolingana na vichujio vyako.</p>
-                    @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
-                    <a href="{{ route('events.create') }}"
-                       class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all duration-200">
-                        <i class="fas fa-plus mr-2"></i> Ongeza Tukio la Kwanza
-                    </a>
-                    @endif
-                </div>
-            @endif
-
-            <!-- Pagination -->
-            @if($events->hasPages())
-            <div class="mt-6 pt-6 border-t border-gray-200">
-                {{ $events->links() }}
-            </div>
-            @endif
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
+
+        <!-- Pagination -->
+        @if($events->hasPages())
+        <div class="p-6 border-t border-gray-200">
+            {{ $events->links() }}
+        </div>
+        @endif
     </div>
 </div>
-
-@include('partials.loading-modal')
-
-@push('scripts')
-<script>
-// Add today's date to date inputs for convenience (only for admin)
-@if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
-document.addEventListener('DOMContentLoaded', function() {
-    const today = new Date().toISOString().split('T')[0];
-    const startDateInput = document.querySelector('input[name="start_date"]');
-    const endDateInput = document.querySelector('input[name="end_date"]');
-
-    if (startDateInput && !startDateInput.value) {
-        startDateInput.value = today;
-    }
-    if (endDateInput && !endDateInput.value) {
-        const nextMonth = new Date();
-        nextMonth.setMonth(nextMonth.getMonth() + 1);
-        endDateInput.value = nextMonth.toISOString().split('T')[0];
-    }
-});
-@endif
-</script>
-@endpush
 @endsection

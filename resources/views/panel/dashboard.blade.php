@@ -1,51 +1,34 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard - Mfumo wa Kanisa')
+@section('title', 'Dashboard - CASFETA Fellowship')
 @section('page-title', 'Dashboard')
-@section('page-subtitle', 'Takwimu za jumla za kanisa')
+@section('page-subtitle', 'Takwimu za jumla za CASFETA Fellowship')
 
 @section('content')
-@php
-// Helper function to format money with M, B, K
-function formatMoney($amount) {
-    if ($amount >= 1000000000) { // Billions
-        return number_format($amount / 1000000000, 2) . 'B';
-    } elseif ($amount >= 1000000) { // Millions
-        return number_format($amount / 1000000, 2) . 'M';
-    } elseif ($amount >= 1000) { // Thousands
-        return number_format($amount / 1000, 1) . 'K';
-    } else {
-        return number_format($amount, 0);
-    }
-}
-@endphp
 <!-- Stats Cards -->
 <div class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mb-6 md:mb-8">
-    <div class="card bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6 hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6 hover:shadow-lg transition-shadow">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm font-medium text-gray-700">Jumla ya Waumini</p>
+                <p class="text-sm font-medium text-gray-700">Jumla ya Wanafunzi</p>
                 <p class="mt-1 text-2xl md:text-3xl font-semibold text-gray-900">{{ number_format($totalMembers) }}</p>
-                <p class="mt-1 text-xs md:text-sm text-gray-500 flex items-center">
-                    <span class="text-green-600 mr-1"><i class="fas fa-users"></i></span>
-                    <span>{{ number_format($activeMembers) }} hai</span>
+                <p class="mt-1 text-xs text-gray-500">
+                    <span class="text-green-600"><i class="fas fa-users"></i></span>
+                    {{ number_format($activeMembers) }} hai
                 </p>
             </div>
-            <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-primary-100 flex items-center justify-center">
-                <i class="fas fa-users text-primary-500 text-lg md:text-xl"></i>
+            <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg flex items-center justify-center" style="background: #FFE8D4;">
+                <i class="fas fa-users text-lg md:text-xl" style="color: #FF9B51;"></i>
             </div>
         </div>
     </div>
 
-    <div class="card bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6 hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6 hover:shadow-lg transition-shadow">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm font-medium text-gray-700">Mapato ya Mwezi</p>
-                <p class="mt-1 text-2xl md:text-3xl font-semibold text-gray-900">{{ formatMoney($monthlyIncome) }} TSh</p>
-                <p class="mt-1 text-xs md:text-sm text-gray-500 flex items-center">
-                    <span class="text-green-600 mr-1"><i class="fas fa-arrow-up"></i></span>
-                    <span>{{ \Carbon\Carbon::now()->translatedFormat('F Y') }}</span>
-                </p>
+                <p class="text-sm font-medium text-gray-700">Michango ya Mwezi</p>
+                <p class="mt-1 text-2xl md:text-3xl font-semibold text-gray-900">{{ number_format($monthlyContributions, 0) }} <span class="text-sm">TZS</span></p>
+                <p class="mt-1 text-xs text-gray-500">{{ \Carbon\Carbon::now()->translatedFormat('F Y') }}</p>
             </div>
             <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-green-100 flex items-center justify-center">
                 <i class="fas fa-hand-holding-usd text-green-500 text-lg md:text-xl"></i>
@@ -53,15 +36,12 @@ function formatMoney($amount) {
         </div>
     </div>
 
-    <div class="card bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6 hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6 hover:shadow-lg transition-shadow">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm font-medium text-gray-700">Matukio Yanayokuja</p>
                 <p class="mt-1 text-2xl md:text-3xl font-semibold text-gray-900">{{ count($upcomingEvents) }}</p>
-                <p class="mt-1 text-xs md:text-sm text-gray-500 flex items-center">
-                    <span class="text-blue-500 mr-1"><i class="fas fa-calendar-alt"></i></span>
-                    <span>Yaliyopangwa</span>
-                </p>
+                <p class="mt-1 text-xs text-gray-500"><i class="fas fa-calendar-alt text-blue-500"></i> Yaliyopangwa</p>
             </div>
             <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-blue-100 flex items-center justify-center">
                 <i class="fas fa-calendar-alt text-blue-500 text-lg md:text-xl"></i>
@@ -69,18 +49,15 @@ function formatMoney($amount) {
         </div>
     </div>
 
-    <div class="card bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6 hover:shadow-lg transition-shadow duration-200">
+    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6 hover:shadow-lg transition-shadow">
         <div class="flex items-center justify-between">
             <div>
-                <p class="text-sm font-medium text-gray-700">Maombi ya Fedha</p>
-                <p class="mt-1 text-2xl md:text-3xl font-semibold text-yellow-600">{{ $pendingRequests }}</p>
-                <p class="mt-1 text-xs md:text-sm text-gray-500 flex items-center">
-                    <span class="text-orange-500 mr-1"><i class="fas fa-clock"></i></span>
-                    <span>Yanasubiri</span>
-                </p>
+                <p class="text-sm font-medium text-gray-700">Seli za Fellowship</p>
+                <p class="mt-1 text-2xl md:text-3xl font-semibold text-gray-900">{{ $totalCells }}</p>
+                <p class="mt-1 text-xs text-gray-500"><i class="fas fa-people-group text-purple-500"></i> Seli hai</p>
             </div>
-            <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-secondary-100 flex items-center justify-center">
-                <i class="fas fa-paper-plane text-secondary-500 text-lg md:text-xl"></i>
+            <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg bg-purple-100 flex items-center justify-center">
+                <i class="fas fa-people-group text-purple-500 text-lg md:text-xl"></i>
             </div>
         </div>
     </div>
@@ -89,177 +66,137 @@ function formatMoney($amount) {
 <!-- Quick Actions -->
 <div class="mb-6 md:mb-8">
     <h3 class="text-lg font-medium text-gray-700 mb-4 flex items-center">
-        <i class="fas fa-bolt text-secondary-500 mr-2"></i> Vitendo Vya Haraka
+        <i class="fas fa-bolt mr-2" style="color: #FF9B51;"></i> Vitendo Vya Haraka
     </h3>
     <div class="grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
-        <!-- Add Member -->
-        <a href="{{ route('members.create') }}" class="card bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 p-4 md:p-6 cursor-pointer block">
+        <a href="{{ route('members.create') }}" class="bg-white rounded-xl border shadow-sm hover:shadow-md transition-all p-4 md:p-6 block">
             <div class="flex items-center">
-                <div class="w-10 h-10 md:w-12 md:h-12 bg-primary-100 rounded-lg flex items-center justify-center mr-3 md:mr-4">
-                    <i class="fas fa-user-plus text-primary-500 text-lg md:text-xl"></i>
+                <div class="w-10 h-10 md:w-12 md:h-12 rounded-lg flex items-center justify-center mr-3" style="background: #FFE8D4;">
+                    <i class="fas fa-user-plus text-lg" style="color: #FF9B51;"></i>
                 </div>
                 <div>
-                    <h4 class="font-semibold text-gray-900 text-sm md:text-base">Ongeza Muumini</h4>
-                    <p class="text-xs md:text-sm text-gray-500">Sajili muumini mpya</p>
+                    <h4 class="font-semibold text-gray-900 text-sm">Sajili Mwanafunzi</h4>
+                    <p class="text-xs text-gray-500">Ongeza mwanafunzi mpya</p>
                 </div>
             </div>
         </a>
 
-        <!-- Record Income -->
-        <a href="{{ route('income.create') }}" class="card bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 p-4 md:p-6 cursor-pointer block">
+        <a href="{{ route('attendance.create') }}" class="bg-white rounded-xl border shadow-sm hover:shadow-md transition-all p-4 md:p-6 block">
             <div class="flex items-center">
-                <div class="w-10 h-10 md:w-12 md:h-12 bg-green-100 rounded-lg flex items-center justify-center mr-3 md:mr-4">
-                    <i class="fas fa-hand-holding-usd text-green-500 text-lg md:text-xl"></i>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-clipboard-check text-green-500 text-lg"></i>
                 </div>
                 <div>
-                    <h4 class="font-semibold text-gray-900 text-sm md:text-base">Rekodi Mapato</h4>
-                    <p class="text-xs md:text-sm text-gray-500">Andika mapato mapya</p>
+                    <h4 class="font-semibold text-gray-900 text-sm">Chukua Mahudhurio</h4>
+                    <p class="text-xs text-gray-500">Rekodi mahudhurio</p>
                 </div>
             </div>
         </a>
 
-        <!-- Add Offering -->
-        <a href="{{ route('offerings.create') }}" class="card bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 p-4 md:p-6 cursor-pointer block">
+        <a href="{{ route('contributions.create') }}" class="bg-white rounded-xl border shadow-sm hover:shadow-md transition-all p-4 md:p-6 block">
             <div class="flex items-center">
-                <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-3 md:mr-4">
-                    <i class="fas fa-gift text-blue-500 text-lg md:text-xl"></i>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-hand-holding-usd text-blue-500 text-lg"></i>
                 </div>
                 <div>
-                    <h4 class="font-semibold text-gray-900 text-sm md:text-base">Ongeza Sadaka</h4>
-                    <p class="text-xs md:text-sm text-gray-500">Rekodi sadaka mpya</p>
+                    <h4 class="font-semibold text-gray-900 text-sm">Ongeza Mchango</h4>
+                    <p class="text-xs text-gray-500">Rekodi mchango mpya</p>
                 </div>
             </div>
         </a>
 
-        <!-- Create Event -->
-        <a href="{{ route('events.create') }}" class="card bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 p-4 md:p-6 cursor-pointer block">
+        <a href="{{ route('events.create') }}" class="bg-white rounded-xl border shadow-sm hover:shadow-md transition-all p-4 md:p-6 block">
             <div class="flex items-center">
-                <div class="w-10 h-10 md:w-12 md:h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-3 md:mr-4">
-                    <i class="fas fa-calendar-plus text-purple-500 text-lg md:text-xl"></i>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
+                    <i class="fas fa-calendar-plus text-purple-500 text-lg"></i>
                 </div>
                 <div>
-                    <h4 class="font-semibold text-gray-900 text-sm md:text-base">Tengeneza Tukio</h4>
-                    <p class="text-xs md:text-sm text-gray-500">Ongeza tukio jipya</p>
+                    <h4 class="font-semibold text-gray-900 text-sm">Tengeneza Tukio</h4>
+                    <p class="text-xs text-gray-500">Ongeza tukio jipya</p>
                 </div>
             </div>
         </a>
     </div>
 </div>
 
-<!-- Charts and Recent Activity -->
-<div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6 md:mb-8">
-    <!-- Mapato Chart -->
-    <div class="card bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6">
-        <div class="flex flex-col gap-3 mb-4">
-            <!-- Header with Title and Total -->
-            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-                <h3 class="text-lg font-medium text-gray-700 flex items-center">
-                    <i class="fas fa-chart-line mr-2 text-primary-500"></i>
-                    Mapato ya Miezi 6 Iliyopita
-                </h3>
-                <div class="text-sm text-gray-600">
-                    <i class="fas fa-coins mr-1"></i>
-                    Jumla: <span id="chartTotal" class="font-semibold text-primary-600">{{ formatMoney(collect($monthlyIncomeData)->sum('amount')) }} TSh</span>
-                </div>
-            </div>
-
-            <!-- Filters -->
-            <div class="flex flex-wrap items-center gap-2">
-                <div class="flex items-center gap-2">
-                    <label for="yearFilter" class="text-sm text-gray-600">Mwaka:</label>
-                    <select id="yearFilter" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
-                        @php
-                            $currentYear = date('Y');
-                            $startYear = 2020; // Start from 2020 or adjust as needed
-                        @endphp
-                        @for($year = $currentYear; $year >= $startYear; $year--)
-                            <option value="{{ $year }}" {{ $year == $currentYear ? 'selected' : '' }}>{{ $year }}</option>
-                        @endfor
-                    </select>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <label for="periodFilter" class="text-sm text-gray-600">Kipindi:</label>
-                    <select id="periodFilter" class="text-sm border border-gray-300 rounded-lg px-3 py-1.5 focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
-                        <option value="last_6_months" selected>Miezi 6 Iliyopita</option>
-                        <option value="this_year">Mwaka Huu</option>
-                        <option value="custom_year">Mwaka Mzima</option>
-                    </select>
-                </div>
-
-                <span id="loadingIndicator" class="text-xs text-gray-500 hidden">
-                    <i class="fas fa-spinner fa-spin"></i> Inapakia...
-                </span>
-            </div>
-        </div>
-        <div class="h-48 md:h-64 relative">
-            @php
-                $hasData = collect($monthlyIncomeData)->sum('amount') > 0;
+<!-- Members by Year & Recent Activity -->
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+    <!-- Members by Year of Study -->
+    <div class="bg-white rounded-xl border shadow-sm p-4 md:p-6">
+        <h3 class="text-lg font-medium text-gray-700 mb-4 flex items-center">
+            <i class="fas fa-graduation-cap mr-2" style="color: #FF9B51;"></i> Wanafunzi kwa Mwaka
+        </h3>
+        <div class="space-y-3">
+            @for($y = 1; $y <= 4; $y++)
+            @php $count = $membersByYear[$y] ?? 0; $percent = $activeMembers > 0 ? round(($count / $activeMembers) * 100) : 0; @endphp
+            @php 
+                $yearColors = [
+                    1 => '#3B82F6', // Blue - Mwaka wa 1
+                    2 => '#10B981', // Green - Mwaka wa 2  
+                    3 => '#F59E0B', // Yellow - Mwaka wa 3
+                    4 => '#EF4444'  // Red - Mwaka wa 4
+                ];
+                $currentColor = $yearColors[$y] ?? '#6B7280';
             @endphp
-            @if($hasData)
-                <canvas id="incomeLineChart"></canvas>
-            @else
-                <div class="w-full h-full flex items-center justify-center">
-                    <div class="text-center">
-                        <i class="fas fa-chart-line text-4xl text-gray-300 mb-2"></i>
-                        <p class="text-gray-500 text-sm">Hakuna data ya mapato</p>
-                    </div>
+            <div>
+                <div class="flex justify-between text-sm mb-1">
+                    <span class="font-medium">Mwaka wa {{ $y }}</span>
+                    <span class="text-gray-600">{{ $count }} wanafunzi ({{ $percent }}%)</span>
                 </div>
-            @endif
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div class="h-2.5 rounded-full transition-all duration-500" style="width: {{ $percent }}%; background: {{ $currentColor }};"></div>
+                </div>
+            </div>
+            @endfor
         </div>
     </div>
 
     <!-- Recent Activity -->
-    <div class="card bg-white rounded-xl border border-gray-200 shadow-sm p-4 md:p-6">
-        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-2">
-            <h3 class="text-lg font-medium text-gray-700 flex items-center">
-                <i class="fas fa-history mr-2 text-primary-500"></i>
-                Shughuli Za Hivi Karibuni
-            </h3>
-        </div>
-        <div class="space-y-3 md:space-y-4">
-            @forelse($recentMembers->take(2) as $member)
-            <div class="flex items-start hover:bg-gray-50 p-2 rounded-lg transition-colors duration-200">
-                <div class="w-8 h-8 md:w-10 md:h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mr-3 md:mr-4 flex-shrink-0">
-                    <i class="fas fa-user-plus text-sm md:text-base"></i>
+    <div class="bg-white rounded-xl border shadow-sm p-4 md:p-6">
+        <h3 class="text-lg font-medium text-gray-700 mb-4 flex items-center">
+            <i class="fas fa-history mr-2" style="color: #FF9B51;"></i> Shughuli Za Hivi Karibuni
+        </h3>
+        <div class="space-y-3">
+            @forelse($recentMembers->take(1) as $member)
+            <div class="flex items-start hover:bg-gray-50 p-2 rounded-lg transition-colors">
+                <div class="w-8 h-8 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                    <i class="fas fa-user-plus text-sm"></i>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="font-medium text-gray-900 text-sm md:text-base truncate">Muumini mpya: {{ $member->full_name }}</p>
-                    <p class="text-xs md:text-sm text-gray-500">{{ $member->created_at->diffForHumans() }}</p>
+                    <p class="font-medium text-gray-900 text-sm truncate">Mwanafunzi mpya: {{ $member->full_name }}</p>
+                    <p class="text-xs text-gray-500">{{ $member->created_at->diffForHumans() }}</p>
                 </div>
             </div>
             @empty
             @endforelse
 
-            @forelse($recentIncomes->take(1) as $income)
-            <div class="flex items-start hover:bg-gray-50 p-2 rounded-lg transition-colors duration-200">
-                <div class="w-8 h-8 md:w-10 md:h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mr-3 md:mr-4 flex-shrink-0">
-                    <i class="fas fa-hand-holding-usd text-sm md:text-base"></i>
+            @forelse($recentAttendance->take(1) as $att)
+            <div class="flex items-start hover:bg-gray-50 p-2 rounded-lg transition-colors">
+                <div class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                    <i class="fas fa-clipboard-check text-sm"></i>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="font-medium text-gray-900 text-sm md:text-base truncate">
-                        Mapato ya {{ $income->category->name ?? 'Bila aina' }}: {{ formatMoney($income->amount) }} TSh
-                    </p>
-                    <p class="text-xs md:text-sm text-gray-500">{{ $income->created_at->diffForHumans() }}</p>
+                    <p class="font-medium text-gray-900 text-sm truncate">{{ $att->title }} - {{ $att->records->where('status', 'present')->count() }} waliohudhuria</p>
+                    <p class="text-xs text-gray-500">{{ $att->meeting_date->diffForHumans() }}</p>
                 </div>
             </div>
             @empty
             @endforelse
 
             @forelse($recentEvents->take(1) as $event)
-            <div class="flex items-start hover:bg-gray-50 p-2 rounded-lg transition-colors duration-200">
-                <div class="w-8 h-8 md:w-10 md:h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mr-3 md:mr-4 flex-shrink-0">
-                    <i class="fas fa-calendar-plus text-sm md:text-base"></i>
+            <div class="flex items-start hover:bg-gray-50 p-2 rounded-lg transition-colors">
+                <div class="w-8 h-8 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
+                    <i class="fas fa-calendar-plus text-sm"></i>
                 </div>
                 <div class="flex-1 min-w-0">
-                    <p class="font-medium text-gray-900 text-sm md:text-base truncate">Tukio: {{ $event->name }}</p>
-                    <p class="text-xs md:text-sm text-gray-500">{{ $event->created_at->diffForHumans() }}</p>
+                    <p class="font-medium text-gray-900 text-sm truncate">Tukio: {{ $event->name }}</p>
+                    <p class="text-xs text-gray-500">{{ $event->created_at->diffForHumans() }}</p>
                 </div>
             </div>
             @empty
             @endforelse
 
-            @if($recentMembers->isEmpty() && $recentIncomes->isEmpty() && $recentEvents->isEmpty())
+            @if($recentMembers->isEmpty() && $recentAttendance->isEmpty() && $recentEvents->isEmpty())
             <div class="text-center py-8">
                 <i class="fas fa-inbox text-4xl text-gray-300 mb-2"></i>
                 <p class="text-gray-500 text-sm">Hakuna shughuli za hivi karibuni</p>
@@ -269,252 +206,140 @@ function formatMoney($amount) {
     </div>
 </div>
 
-
+<!-- Upcoming Events -->
+@if($upcomingEvents->count() > 0)
+<div class="bg-white rounded-xl border shadow-sm p-4 md:p-6">
+    <h3 class="text-lg font-medium text-gray-700 mb-4 flex items-center">
+        <i class="fas fa-calendar-alt mr-2 text-blue-500"></i> Matukio Yanayokuja
+    </h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        @foreach($upcomingEvents as $event)
+        <div class="border rounded-lg p-4 hover:shadow-md transition-shadow">
+            <div class="flex items-center gap-3 mb-2">
+                <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-sm" style="background: #FF9B51;">
+                    {{ $event->event_date->format('d') }}
+                </div>
+                <div>
+                    <p class="font-semibold text-gray-900 text-sm">{{ $event->name }}</p>
+                    <p class="text-xs text-gray-500">{{ $event->event_date->translatedFormat('l, F Y') }}</p>
+                </div>
+            </div>
+            @if($event->venue)
+            <p class="text-xs text-gray-500"><i class="fas fa-map-marker-alt mr-1"></i> {{ $event->venue }}</p>
+            @endif
+        </div>
+        @endforeach
+    </div>
+</div>
+@endif
 @endsection
 
 @section('scripts')
-<!-- Chart.js CDN -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('Dashboard loaded successfully');
+// Auto-refresh dashboard data every 30 seconds
+setInterval(updateDashboardData, 30000);
 
-        // Add hover effects to cards
-        const cards = document.querySelectorAll('.card');
-        cards.forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-2px)';
-                this.style.boxShadow = '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)';
-            });
-
-            card.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
-                this.style.boxShadow = '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)';
-            });
-        });
-
-        // Format money helper for JavaScript
-        function formatMoneyJS(amount) {
-            if (amount >= 1000000000) {
-                return (amount / 1000000000).toFixed(2) + 'M';
-            } else if (amount >= 1000000) {
-                return (amount / 1000000).toFixed(2) + 'M';
-            } else if (amount >= 1000) {
-                return (amount / 1000).toFixed(1) + 'K';
-            } else {
-                return amount.toLocaleString();
-            }
+// Function to update dashboard data via AJAX
+function updateDashboardData() {
+    fetch('/panel/dashboard/stats', {
+        method: 'GET',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'Accept': 'application/json'
         }
-
-        // Auto-refresh dashboard statistics
-        function refreshDashboardStats() {
-            fetch('/api/dashboard-stats')
-                .then(response => response.json())
-                .then(data => {
-                    // Update stats cards - find by the card content structure
-                    const statsCards = document.querySelectorAll('.card');
-
-                    statsCards.forEach(card => {
-                        const label = card.querySelector('p.text-sm');
-                        const value = card.querySelector('p.text-2xl, p.text-3xl');
-
-                        if (label && value) {
-                            const labelText = label.textContent.trim();
-
-                            // Update each stat based on label
-                            if (labelText === 'Jumla ya Waumini') {
-                                value.textContent = data.total_members.toLocaleString();
-                            } else if (labelText === 'Mapato ya Mwezi') {
-                                value.textContent = formatMoneyJS(data.monthly_income) + ' TSh';
-                            } else if (labelText === 'Maombi ya Fedha') {
-                                value.textContent = data.pending_requests;
-                            } else if (labelText === 'Matukio Yanayokuja') {
-                                value.textContent = data.upcoming_events;
-                            }
-                        }
-                    });
-
-                    console.log('Dashboard stats updated:', data);
-                })
-                .catch(error => {
-                    console.error('Error refreshing dashboard stats:', error);
-                });
-        }
-
-        // Refresh stats every 30 seconds
-        setInterval(refreshDashboardStats, 30000);
-
-        // Also refresh when page becomes visible (user switches back to tab)
-        document.addEventListener('visibilitychange', function() {
-            if (!document.hidden) {
-                refreshDashboardStats();
-            }
-        });
-
-        // Initialize Line Chart for Monthly Income
-        const incomeChartCanvas = document.getElementById('incomeLineChart');
-        if (incomeChartCanvas) {
-            // Data from Laravel
-            const monthlyData = @json($monthlyIncomeData);
-
-            // Format money function for chart
-            function formatChartMoney(amount) {
-                if (amount >= 1000000000) {
-                    return (amount / 1000000000).toFixed(2) + 'B';
-                } else if (amount >= 1000000) {
-                    return (amount / 1000000).toFixed(2) + 'M';
-                } else if (amount >= 1000) {
-                    return (amount / 1000).toFixed(1) + 'K';
-                } else {
-                    return amount.toFixed(0);
-                }
-            }
-
-            // Extract labels and data
-            const labels = monthlyData.map(item => item.month);
-            const amounts = monthlyData.map(item => item.amount);
-
-            // Get canvas context
-            const ctx = incomeChartCanvas.getContext('2d');
-
-            // Initialize Chart
-            const incomeChart = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Mapato',
-                        data: amounts,
-                        borderColor: '#360958',                    // Primary color
-                        backgroundColor: 'rgba(54, 9, 88, 0.08)',  // Solid light purple background
-                        borderWidth: 3,
-                        fill: true,                                // Enable fill
-                        tension: 0.4,                              // Smooth curves
-                        pointRadius: 5,
-                        pointBackgroundColor: '#360958',
-                        pointBorderColor: '#fff',
-                        pointBorderWidth: 2,
-                        pointHoverRadius: 7,
-                        pointHoverBackgroundColor: '#360958',
-                        pointHoverBorderColor: '#fff',
-                        pointHoverBorderWidth: 3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            display: false
-                        },
-                        tooltip: {
-                            backgroundColor: '#1f2937',
-                            titleColor: '#fff',
-                            bodyColor: '#fff',
-                            borderColor: '#360958',
-                            borderWidth: 1,
-                            padding: 12,
-                            displayColors: false,
-                            callbacks: {
-                                label: function(context) {
-                                    return 'Mapato: ' + formatChartMoney(context.parsed.y) + ' TSh';
-                                }
-                            }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            grid: {
-                                color: 'rgba(0, 0, 0, 0.05)',
-                                drawBorder: false
-                            },
-                            ticks: {
-                                callback: function(value) {
-                                    return formatChartMoney(value);
-                                },
-                                color: '#6b7280',
-                                font: {
-                                    size: 11
-                                }
-                            }
-                        },
-                        x: {
-                            grid: {
-                                display: false,
-                                drawBorder: false
-                            },
-                            ticks: {
-                                color: '#6b7280',
-                                font: {
-                                    size: 11
-                                }
-                            }
-                        }
-                    },
-                    interaction: {
-                        intersect: false,
-                        mode: 'index'
-                    }
-                }
-            });
-
-            // Auto-filter functionality
-            const yearFilter = document.getElementById('yearFilter');
-            const periodFilter = document.getElementById('periodFilter');
-            const loadingIndicator = document.getElementById('loadingIndicator');
-
-            // Function to update chart
-            function updateChart() {
-                const year = yearFilter.value;
-                const period = periodFilter.value;
-
-                // Show loading indicator
-                if (loadingIndicator) {
-                    loadingIndicator.classList.remove('hidden');
-                }
-
-                // Fetch filtered data
-                fetch(`/api/filtered-income?year=${year}&period=${period}`)
-                    .then(response => response.json())
-                    .then(data => {
-                        // Update chart data
-                        const newLabels = data.data.map(item => item.month);
-                        const newAmounts = data.data.map(item => item.amount);
-
-                        incomeChart.data.labels = newLabels;
-                        incomeChart.data.datasets[0].data = newAmounts;
-                        incomeChart.update();
-
-                        // Update total
-                        const chartTotal = document.getElementById('chartTotal');
-                        if (chartTotal) {
-                            chartTotal.textContent = formatChartMoney(data.total) + ' TSh';
-                        }
-
-                        // Hide loading indicator
-                        if (loadingIndicator) {
-                            loadingIndicator.classList.add('hidden');
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error fetching chart data:', error);
-                        alert('Kuna tatizo la kupata data. Tafadhali jaribu tena.');
-
-                        // Hide loading indicator
-                        if (loadingIndicator) {
-                            loadingIndicator.classList.add('hidden');
-                        }
-                    });
-            }
-
-            // Add change event listeners to both filters
-            if (yearFilter && periodFilter) {
-                yearFilter.addEventListener('change', updateChart);
-                periodFilter.addEventListener('change', updateChart);
-            }
-        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Update stats cards
+        updateStatsCards(data);
+        
+        // Show notification if data changed
+        showNotification('Dashboard data updated');
+    })
+    .catch(error => {
+        console.error('Error updating dashboard:', error);
+        showNotification('Error updating dashboard data', 'error');
     });
+}
+
+// Function to update stats cards
+function updateStatsCards(data) {
+    // Update total members
+    const totalMembersCard = document.querySelector('.text-2xl');
+    if (totalMembersCard && data.total_members !== undefined) {
+        totalMembersCard.textContent = number_format(data.total_members);
+    }
+    
+    // Update active members
+    const activeMembersElements = document.querySelectorAll('.text-green-600');
+    if (activeMembersElements.length > 0 && data.active_members !== undefined) {
+        activeMembersElements.forEach(el => {
+            if (el.textContent.includes('hai')) {
+                el.textContent = number_format(data.active_members) + ' hai';
+            }
+        });
+    }
+    
+    // Update monthly contributions
+    const contributionsCard = document.querySelector('.text-2xl');
+    if (contributionsCard && data.monthly_contributions !== undefined) {
+        contributionsCard.innerHTML = number_format(data.monthly_contributions, 0) + ' <span class="text-sm">TZS</span>';
+    }
+    
+    // Update upcoming events
+    const eventsCard = document.querySelector('.text-2xl');
+    if (eventsCard && data.upcoming_events !== undefined) {
+        eventsCard.textContent = data.upcoming_events;
+    }
+    
+    // Update total cells
+    const cellsCard = document.querySelector('.text-2xl');
+    if (cellsCard && data.total_cells !== undefined) {
+        cellsCard.textContent = data.total_cells;
+    }
+}
+
+// Function to show notification
+function showNotification(message, type = 'success') {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 px-4 py-3 rounded-lg shadow-lg z-50 transform transition-all duration-300 ${
+        type === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+    }`;
+    notification.innerHTML = `
+        <div class="flex items-center">
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>
+            <span>${message}</span>
+        </div>
+    `;
+    
+    // Add to page
+    document.body.appendChild(notification);
+    
+    // Auto remove after 3 seconds
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 300);
+    }, 3000);
+}
+
+// Manual refresh button
+function refreshDashboard() {
+    showNotification('Refreshing dashboard...');
+    updateDashboardData();
+}
+
+// Add refresh button to header
+document.addEventListener('DOMContentLoaded', function() {
+    const header = document.querySelector('h1.text-3xl');
+    if (header) {
+        const refreshBtn = document.createElement('button');
+        refreshBtn.className = 'ml-3 px-3 py-1 bg-primary-600 hover:bg-primary-700 text-white rounded-lg text-sm transition-all duration-200';
+        refreshBtn.innerHTML = '<i class="fas fa-sync-alt mr-1"></i>Refresh';
+        refreshBtn.onclick = refreshDashboard;
+        header.parentElement.appendChild(refreshBtn);
+    }
+});
 </script>
-@endsection

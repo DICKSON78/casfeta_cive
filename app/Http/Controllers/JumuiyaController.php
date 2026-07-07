@@ -8,38 +8,25 @@ use Illuminate\Http\Request;
 
 class JumuiyaController extends Controller
 {
-    /**
-     * Display a listing of the resource - Redirect to Settings
-     */
     public function index()
     {
-        return redirect()->route('settings.index', ['tab' => 'jumuiya']);
+        $jumuiyas = Jumuiya::with('leader')
+            ->withCount('members')
+            ->orderBy('name')
+            ->paginate(12);
+
+        return view('panel.jumuiyas.index', compact('jumuiyas'));
     }
 
-    /**
-     * Show the form for creating a new resource - Return JSON for modal
-     */
     public function create()
     {
         $members = Member::where('is_active', true)
             ->orderBy('first_name')
-            ->get()
-            ->map(function ($member) {
-                return [
-                    'id' => $member->id,
-                    'name' => $member->full_name,
-                    'phone' => $member->phone,
-                ];
-            });
+            ->get();
 
-        return response()->json([
-            'members' => $members
-        ]);
+        return view('panel.jumuiyas.create', compact('members'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -58,7 +45,6 @@ class JumuiyaController extends Controller
 
         $validated['is_active'] = $request->has('is_active') || $request->input('is_active') ? true : false;
 
-        // Get leader phone if leader is selected
         if (!empty($validated['leader_id'])) {
             $leader = Member::find($validated['leader_id']);
             if ($leader) {
@@ -66,23 +52,12 @@ class JumuiyaController extends Controller
             }
         }
 
-        $jumuiya = Jumuiya::create($validated);
+        Jumuiya::create($validated);
 
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Jumuiya imeongezwa kikamilifu',
-                'jumuiya' => $jumuiya->load('leader')
-            ]);
-        }
-
-        return redirect()->route('settings.index', ['tab' => 'jumuiya'])
-            ->with('success', 'Jumuiya imeongezwa kikamilifu');
+        return redirect()->route('jumuiyas.index')
+            ->with('success', 'Seli imeongezwa kikamilifu');
     }
 
-    /**
-     * Display the specified resource - Return JSON for modal
-     */
     public function show(string $id)
     {
         $jumuiya = Jumuiya::with('leader')
@@ -91,70 +66,21 @@ class JumuiyaController extends Controller
 
         $members = $jumuiya->members()
             ->orderBy('first_name')
-            ->get()
-            ->map(function ($member) {
-                return [
-                    'id' => $member->id,
-                    'name' => $member->full_name,
-                    'member_number' => $member->member_number,
-                    'phone' => $member->phone,
-                    'is_active' => $member->is_active,
-                ];
-            });
+            ->paginate(15);
 
-        return response()->json([
-            'jumuiya' => [
-                'id' => $jumuiya->id,
-                'name' => $jumuiya->name,
-                'description' => $jumuiya->description,
-                'location' => $jumuiya->location,
-                'leader' => $jumuiya->leader ? [
-                    'id' => $jumuiya->leader->id,
-                    'name' => $jumuiya->leader->full_name,
-                    'phone' => $jumuiya->leader->phone,
-                ] : null,
-                'leader_phone' => $jumuiya->leader_phone,
-                'is_active' => $jumuiya->is_active,
-                'members_count' => $jumuiya->members_count,
-                'created_at' => $jumuiya->created_at->format('d/m/Y'),
-            ],
-            'members' => $members
-        ]);
+        return view('panel.jumuiyas.show', compact('jumuiya', 'members'));
     }
 
-    /**
-     * Show the form for editing - Return JSON for modal
-     */
     public function edit(string $id)
     {
         $jumuiya = Jumuiya::with('leader')->findOrFail($id);
         $members = Member::where('is_active', true)
             ->orderBy('first_name')
-            ->get()
-            ->map(function ($member) {
-                return [
-                    'id' => $member->id,
-                    'name' => $member->full_name,
-                    'phone' => $member->phone,
-                ];
-            });
+            ->get();
 
-        return response()->json([
-            'jumuiya' => [
-                'id' => $jumuiya->id,
-                'name' => $jumuiya->name,
-                'description' => $jumuiya->description,
-                'location' => $jumuiya->location,
-                'leader_id' => $jumuiya->leader_id,
-                'is_active' => $jumuiya->is_active,
-            ],
-            'members' => $members
-        ]);
+        return view('panel.jumuiyas.edit', compact('jumuiya', 'members'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, string $id)
     {
         $jumuiya = Jumuiya::findOrFail($id);
@@ -175,7 +101,6 @@ class JumuiyaController extends Controller
 
         $validated['is_active'] = $request->has('is_active') || $request->input('is_active') ? true : false;
 
-        // Get leader phone if leader is selected
         if (!empty($validated['leader_id'])) {
             $leader = Member::find($validated['leader_id']);
             if ($leader) {
@@ -187,53 +112,25 @@ class JumuiyaController extends Controller
 
         $jumuiya->update($validated);
 
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Jumuiya imebadilishwa kikamilifu',
-                'jumuiya' => $jumuiya->load('leader')
-            ]);
-        }
-
-        return redirect()->route('settings.index', ['tab' => 'jumuiya'])
-            ->with('success', 'Jumuiya imebadilishwa kikamilifu');
+        return redirect()->route('jumuiyas.index')
+            ->with('success', 'Seli imebadilishwa kikamilifu');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Request $request, string $id)
     {
         $jumuiya = Jumuiya::findOrFail($id);
 
-        // Check if jumuiya has members
         if ($jumuiya->members()->count() > 0) {
-            if ($request->ajax() || $request->wantsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Jumuiya hii haiwezi kufutwa kwa sababu ina wanachama'
-                ], 422);
-            }
-            return redirect()->route('settings.index', ['tab' => 'jumuiya'])
-                ->with('error', 'Jumuiya hii haiwezi kufutwa kwa sababu ina wanachama');
+            return redirect()->route('jumuiyas.index')
+                ->with('error', 'Seli hii haiwezi kufutwa kwa sababu ina wanachama');
         }
 
         $jumuiya->delete();
 
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Jumuiya imefutwa kikamilifu'
-            ]);
-        }
-
-        return redirect()->route('settings.index', ['tab' => 'jumuiya'])
-            ->with('success', 'Jumuiya imefutwa kikamilifu');
+        return redirect()->route('jumuiyas.index')
+            ->with('success', 'Seli imefutwa kikamilifu');
     }
 
-    /**
-     * Assign members to jumuiya
-     */
     public function assignMembers(Request $request, string $id)
     {
         $jumuiya = Jumuiya::findOrFail($id);
@@ -246,20 +143,10 @@ class JumuiyaController extends Controller
         Member::whereIn('id', $validated['member_ids'])
             ->update(['jumuiya_id' => $jumuiya->id]);
 
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Wanachama wameongezwa kwenye jumuiya kikamilifu'
-            ]);
-        }
-
-        return redirect()->route('settings.index', ['tab' => 'jumuiya'])
-            ->with('success', 'Wanachama wameongezwa kwenye jumuiya kikamilifu');
+        return redirect()->route('jumuiyas.show', $id)
+            ->with('success', 'Wanachama wameongezwa kwenye seli kikamilifu');
     }
 
-    /**
-     * Remove member from jumuiya
-     */
     public function removeMember(Request $request, string $id, string $memberId)
     {
         $jumuiya = Jumuiya::findOrFail($id);
@@ -269,20 +156,10 @@ class JumuiyaController extends Controller
             $member->update(['jumuiya_id' => null]);
         }
 
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Mwanachama ameondolewa kwenye jumuiya'
-            ]);
-        }
-
-        return redirect()->route('settings.index', ['tab' => 'jumuiya'])
-            ->with('success', 'Mwanachama ameondolewa kwenye jumuiya');
+        return redirect()->route('jumuiyas.show', $id)
+            ->with('success', 'Mwanachama ameondolewa kwenye seli');
     }
 
-    /**
-     * Get jumuiyas for API (used in registration form)
-     */
     public function getJumuiyasApi()
     {
         $jumuiyas = Jumuiya::with('leader')

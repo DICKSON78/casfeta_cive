@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Prevent caching - prevents access after logout via browser back button -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Jisajili - KKKT Agape</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/kkkt_logo.png') }}">
+    <title>Jisajili - CASFETA Fellowship</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/casfeta.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -18,16 +17,16 @@
                 extend: {
                     colors: {
                         primary: {
-                            50: '#f5f3ff',
-                            100: '#ede9fe',
-                            200: '#ddd6fe',
-                            300: '#c4b5fd',
-                            400: '#a78bfa',
-                            500: '#8b5cf6',
-                            600: '#360958',
-                            700: '#2a0745',
-                            800: '#1e0533',
-                            900: '#140322',
+                            50: '#FFF8F2',
+                            100: '#FFE8D4',
+                            200: '#FFD4A8',
+                            300: '#FFC07C',
+                            400: '#FFAB50',
+                            500: '#FF9B51',
+                            600: '#E8853A',
+                            700: '#D06F24',
+                            800: '#B85A10',
+                            900: '#8C4200',
                         }
                     }
                 }
@@ -36,25 +35,25 @@
     </script>
     <style>
         body { font-family: 'Poppins', sans-serif; }
-        .step-indicator.active { background-color: #360958; color: white; }
+        .step-indicator.active { background-color: #FF9B51; color: white; }
         .step-indicator.completed { background-color: #10b981; color: white; }
-        .step-line.active { background-color: #360958; }
+        .step-line.active { background-color: #FF9B51; }
         .step-line.completed { background-color: #10b981; }
-        .input-focus:focus { border-color: #360958; box-shadow: 0 0 0 3px rgba(54, 9, 88, 0.2); }
+        .input-focus:focus { border-color: #FF9B51; box-shadow: 0 0 0 3px rgba(255, 155, 81, 0.2); }
         .step-content { display: none; }
         .step-content.active { display: block; }
     </style>
 </head>
-<body class="bg-gray-100 min-h-screen py-8">
+<body class="bg-gradient-to-br from-orange-50 to-amber-50 min-h-screen py-8">
     <div class="max-w-4xl mx-auto px-4">
         <!-- Logo and Title -->
         <div class="text-center mb-6">
             <div class="flex justify-center items-center mb-4">
-                <img src="{{ asset('images/kkkt_logo.png') }}" alt="KKKT Agape Logo" class="w-20 h-20 object-contain">
+                <img src="{{ asset('images/casfeta.png') }}" alt="CASFETA Logo" class="w-20 h-20 object-contain">
             </div>
-            <span class="text-2xl font-bold text-primary-600 block">KKKT AGAPE</span>
-            <h1 class="text-xl font-bold text-gray-800 mt-2">Jisajili kama Muumini</h1>
-            <p class="text-gray-600 text-sm mt-1">Jaza fomu hii ili kujisajili kwenye mfumo wa Kanisa</p>
+            <span class="text-2xl font-bold text-primary-600 block">CASFETA FELLOWSHIP</span>
+            <h1 class="text-xl font-bold text-gray-800 mt-2">Jisajili kama Mwanafunzi</h1>
+            <p class="text-gray-600 text-sm mt-1">Jaza fomu hii ili kujisajili kwenye mfumo wa Fellowship</p>
         </div>
 
         <!-- Display Errors -->
@@ -86,7 +85,7 @@
             <div class="flex items-center justify-between">
                 <!-- Step 1 -->
                 <div class="flex flex-col items-center flex-1">
-                    <div id="step-indicator-1" class="step-indicator active w-10 h-10 rounded-full flex items-center justify-center border-2 border-primary-600 font-bold text-sm">
+                    <div id="step-indicator-1" class="step-indicator active w-10 h-10 rounded-full flex items-center justify-center border-2 border-primary-500 font-bold text-sm">
                         <span class="step-number">1</span>
                         <i class="fas fa-check hidden"></i>
                     </div>
@@ -100,7 +99,7 @@
                         <span class="step-number">2</span>
                         <i class="fas fa-check hidden"></i>
                     </div>
-                    <span class="text-xs mt-1 text-gray-600 text-center">Mawasiliano</span>
+                    <span class="text-xs mt-1 text-gray-600 text-center">Masomo</span>
                 </div>
                 <div id="step-line-2" class="step-line h-1 flex-1 bg-gray-300 mx-1"></div>
 
@@ -108,26 +107,6 @@
                 <div class="flex flex-col items-center flex-1">
                     <div id="step-indicator-3" class="step-indicator w-10 h-10 rounded-full flex items-center justify-center border-2 border-gray-300 font-bold text-sm text-gray-400">
                         <span class="step-number">3</span>
-                        <i class="fas fa-check hidden"></i>
-                    </div>
-                    <span class="text-xs mt-1 text-gray-600 text-center">Kikristo</span>
-                </div>
-                <div id="step-line-3" class="step-line h-1 flex-1 bg-gray-300 mx-1"></div>
-
-                <!-- Step 4 -->
-                <div class="flex flex-col items-center flex-1">
-                    <div id="step-indicator-4" class="step-indicator w-10 h-10 rounded-full flex items-center justify-center border-2 border-gray-300 font-bold text-sm text-gray-400">
-                        <span class="step-number">4</span>
-                        <i class="fas fa-check hidden"></i>
-                    </div>
-                    <span class="text-xs mt-1 text-gray-600 text-center">Familia</span>
-                </div>
-                <div id="step-line-4" class="step-line h-1 flex-1 bg-gray-300 mx-1"></div>
-
-                <!-- Step 5 -->
-                <div class="flex flex-col items-center flex-1">
-                    <div id="step-indicator-5" class="step-indicator w-10 h-10 rounded-full flex items-center justify-center border-2 border-gray-300 font-bold text-sm text-gray-400">
-                        <span class="step-number">5</span>
                         <i class="fas fa-check hidden"></i>
                     </div>
                     <span class="text-xs mt-1 text-gray-600 text-center">Thibitisha</span>
@@ -139,7 +118,7 @@
         <form id="registrationForm" action="{{ route('register.post') }}" method="POST" class="bg-white rounded-xl shadow-lg overflow-hidden">
             @csrf
 
-            <!-- Step 1: Personal Information -->
+            <!-- Step 1: Personal & Contact Information -->
             <div id="step-1" class="step-content active p-6">
                 <div class="flex items-center mb-6 pb-3 border-b border-gray-200">
                     <div class="h-10 w-10 bg-primary-100 rounded-lg flex items-center justify-center mr-3">
@@ -147,7 +126,7 @@
                     </div>
                     <div>
                         <h3 class="text-lg font-bold text-gray-900">Taarifa za Kibinafsi</h3>
-                        <p class="text-sm text-gray-600">Jaza taarifa zako za msingi</p>
+                        <p class="text-sm text-gray-600">Jaza taarifa zako za msingi na mawasiliano</p>
                     </div>
                 </div>
 
@@ -200,21 +179,33 @@
                         </p>
                     </div>
 
-                    <!-- Date of Birth -->
+                    <!-- Church/Kanisa Selection -->
                     <div>
                         <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Tarehe ya Kuzaliwa <span class="text-red-500">*</span>
+                            Kanisa Unaloabudu <span class="text-red-500">*</span>
                         </label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-birthday-cake text-gray-400"></i>
+                                <i class="fas fa-church text-gray-400"></i>
                             </div>
-                            <input type="date" name="date_of_birth" id="date_of_birth" value="{{ old('date_of_birth') }}" required
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   max="{{ date('Y-m-d') }}">
+                            <select name="church" required
+                                    class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none">
+                                <option value="">-- Chagua Kanisa --</option>
+                                <option value="KKKT" {{ old('church') == 'KKKT' ? 'selected' : '' }}>KKKT (Kanisa la Kilutheri)</option>
+                                <option value="ACT" {{ old('church') == 'ACT' ? 'selected' : '' }}>ACT (Assemblies of God)</option>
+                                <option value="Catholic" {{ old('church') == 'Catholic' ? 'selected' : '' }}>Katoliki</option>
+                                <option value="Anglican" {{ old('church') == 'Anglican' ? 'selected' : '' }}>Anglikana</option>
+                                <option value="SDA" {{ old('church') == 'SDA' ? 'selected' : '' }}>SDA (Waadventista)</option>
+                                <option value="Baptist" {{ old('church') == 'Baptist' ? 'selected' : '' }}>Baptisti</option>
+                                <option value="FPCT" {{ old('church') == 'FPCT' ? 'selected' : '' }}>FPCT (Free Pentecostal)</option>
+                                <option value="TAG" {{ old('church') == 'TAG' ? 'selected' : '' }}>TAG (Tanzania Assemblies of God)</option>
+                                <option value="Mennonite" {{ old('church') == 'Mennonite' ? 'selected' : '' }}>Mennonite</option>
+                                <option value="Moravian" {{ old('church') == 'Moravian' ? 'selected' : '' }}>Moravian</option>
+                                <option value="Other" {{ old('church') == 'Other' ? 'selected' : '' }}>Lingine</option>
+                            </select>
                         </div>
                         <p class="text-xs text-gray-500 mt-1">
-                            <i class="fas fa-info-circle"></i> Umri: <span id="age-display" class="font-medium text-primary-600">-</span>
+                            <i class="fas fa-info-circle"></i> Kanisa unaloabudu nyumbani
                         </p>
                     </div>
 
@@ -243,43 +234,6 @@
                         </div>
                     </div>
 
-                    <!-- ID Number -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Namba ya Kitambulisho (NIDA)
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-id-card text-gray-400"></i>
-                            </div>
-                            <input type="text" name="id_number" id="id_number" value="{{ old('id_number') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   placeholder="Namba ya NIDA (tarakimu 20)"
-                                   maxlength="20"
-                                   pattern="[0-9]{20}"
-                                   oninput="this.value = this.value.replace(/[^0-9]/g, '')">
-                        </div>
-                        <p class="text-xs text-gray-500 mt-1">
-                            <i class="fas fa-info-circle"></i> Namba ya NIDA lazima iwe na tarakimu 20 haswa
-                            <span id="nida-counter" class="ml-2 font-medium text-primary-600">(0/20)</span>
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 2: Contact Information -->
-            <div id="step-2" class="step-content p-6">
-                <div class="flex items-center mb-6 pb-3 border-b border-gray-200">
-                    <div class="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-phone-alt text-green-600"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-gray-900">Taarifa za Mawasiliano</h3>
-                        <p class="text-sm text-gray-600">Jaza mawasiliano na anwani yako</p>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <!-- Phone -->
                     <div>
                         <label class="block text-sm font-semibold text-gray-900 mb-2">
@@ -310,108 +264,99 @@
                         </div>
                     </div>
 
-                    <!-- Address -->
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Anwani
-                        </label>
-                        <div class="relative">
-                            <div class="absolute top-3 left-3">
-                                <i class="fas fa-map-marker-alt text-gray-400"></i>
-                            </div>
-                            <textarea name="address" rows="2"
-                                      class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                      placeholder="Mtaa, Kata, Wilaya">{{ old('address') }}</textarea>
-                        </div>
-                    </div>
-
-                    <!-- House Number -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Namba ya Nyumba
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-home text-gray-400"></i>
-                            </div>
-                            <input type="text" name="house_number" value="{{ old('house_number') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   placeholder="A123">
-                        </div>
-                    </div>
-
-                    <!-- Block Number -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Namba ya Block
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-building text-gray-400"></i>
-                            </div>
-                            <input type="text" name="block_number" value="{{ old('block_number') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   placeholder="Block 5">
-                        </div>
-                    </div>
-
-                    <!-- City -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Jiji/Mji
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-city text-gray-400"></i>
-                            </div>
-                            <input type="text" name="city" value="{{ old('city') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   placeholder="Dar es Salaam">
-                        </div>
-                    </div>
-
-                    <!-- Region -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Mkoa
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-map text-gray-400"></i>
-                            </div>
-                            <input type="text" name="region" value="{{ old('region') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   placeholder="Dar es Salaam">
-                        </div>
-                    </div>
                 </div>
             </div>
 
-            <!-- Step 3: Christian Information -->
-            <div id="step-3" class="step-content p-6">
+            <!-- Step 2: Academic Information -->
+            <div id="step-2" class="step-content p-6">
                 <div class="flex items-center mb-6 pb-3 border-b border-gray-200">
-                    <div class="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-church text-purple-600"></i>
+                    <div class="h-10 w-10 bg-primary-100 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-graduation-cap text-primary-600"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-gray-900">Taarifa za Kikristo</h3>
-                        <p class="text-sm text-gray-600">Taarifa za uanachama na ibada</p>
+                        <h3 class="text-lg font-bold text-gray-900">Taarifa za Masomo</h3>
+                        <p class="text-sm text-gray-600">Jaza taarifa za chuo na masomo yako</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Jumuiya -->
+                    <!-- University -->
                     <div class="md:col-span-2">
                         <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Jumuiya <span class="text-red-500">*</span>
+                            Chuo Kikuu / Taasisi
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-university text-gray-400"></i>
+                            </div>
+                            <input type="text" name="university" value="{{ old('university') }}"
+                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                   placeholder="Mfano: University of Dar es Salaam">
+                        </div>
+                    </div>
+
+                    <!-- Course/Program -->
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">
+                            Kozi / Programu
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-book text-gray-400"></i>
+                            </div>
+                            <input type="text" name="course_program" value="{{ old('course_program') }}"
+                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                   placeholder="Mfano: Bachelor of Science in Computer Science">
+                        </div>
+                    </div>
+
+                    <!-- Year of Study -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">
+                            Mwaka wa Masomo <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-layer-group text-gray-400"></i>
+                            </div>
+                            <select name="year_of_study" required
+                                    class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none">
+                                <option value="">-- Chagua Mwaka --</option>
+                                <option value="1" {{ old('year_of_study') == '1' ? 'selected' : '' }}>Mwaka wa 1</option>
+                                <option value="2" {{ old('year_of_study') == '2' ? 'selected' : '' }}>Mwaka wa 2</option>
+                                <option value="3" {{ old('year_of_study') == '3' ? 'selected' : '' }}>Mwaka wa 3</option>
+                                <option value="4" {{ old('year_of_study') == '4' ? 'selected' : '' }}>Mwaka wa 4</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Room Number -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">
+                            Namba ya Chumba (Hostel)
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-door-open text-gray-400"></i>
+                            </div>
+                            <input type="text" name="room_number" value="{{ old('room_number') }}"
+                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
+                                   placeholder="Mfano: Block A, Room 205">
+                        </div>
+                    </div>
+
+                    <!-- Jumuiya/Cell -->
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">
+                            Seli / Jumuiya
                         </label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-users text-gray-400"></i>
                             </div>
-                            <select name="jumuiya_id" required
+                            <select name="jumuiya_id"
                                     class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none">
-                                <option value="">-- Chagua Jumuiya --</option>
+                                <option value="">-- Chagua Seli --</option>
                                 @foreach($jumuiyas as $jumuiya)
                                     <option value="{{ $jumuiya->id }}" {{ old('jumuiya_id') == $jumuiya->id ? 'selected' : '' }}>
                                         {{ $jumuiya->display_name }}
@@ -420,196 +365,14 @@
                             </select>
                         </div>
                         <p class="text-xs text-gray-500 mt-1">
-                            <i class="fas fa-info-circle"></i> Chagua jumuiya unayoishi karibu nayo
+                            <i class="fas fa-info-circle"></i> Chagua seli yako ya fellowship
                         </p>
                     </div>
-
-                    <!-- Baptism Date -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Tarehe ya Ubatizo
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-water text-gray-400"></i>
-                            </div>
-                            <input type="date" name="baptism_date" value="{{ old('baptism_date') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none">
-                        </div>
-                    </div>
-
-                    <!-- Confirmation Date -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Tarehe ya Kipaimara
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-hands-praying text-gray-400"></i>
-                            </div>
-                            <input type="date" name="confirmation_date" value="{{ old('confirmation_date') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none">
-                        </div>
-                    </div>
-
-                    <!-- Marital Status -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Hali ya Ndoa <span class="text-red-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-heart text-gray-400"></i>
-                            </div>
-                            <select name="marital_status" required
-                                    class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none">
-                                <option value="">-- Chagua --</option>
-                                <option value="Hajaoa/Hajaolewa" {{ old('marital_status') == 'Hajaoa/Hajaolewa' ? 'selected' : '' }}>Hajaoa/Hajaolewa</option>
-                                <option value="Ameoa/Ameolewa" {{ old('marital_status') == 'Ameoa/Ameolewa' ? 'selected' : '' }}>Ameoa/Ameolewa</option>
-                                <option value="Mjane/Mgane" {{ old('marital_status') == 'Mjane/Mgane' ? 'selected' : '' }}>Mjane/Mgane</option>
-                                <option value="Talaka" {{ old('marital_status') == 'Talaka' ? 'selected' : '' }}>Talaka</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Special Group -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Kundi Maalum
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-layer-group text-gray-400"></i>
-                            </div>
-                            <input type="text" name="special_group" value="{{ old('special_group') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   placeholder="Kwaya, Fellowship, etc.">
-                        </div>
-                    </div>
-
-                    <!-- Occupation -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Kazi/Ajira
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-briefcase text-gray-400"></i>
-                            </div>
-                            <input type="text" name="occupation" value="{{ old('occupation') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   placeholder="Mfano: Mwalimu, Daktari, Mfanyabiashara">
-                        </div>
-                    </div>
-
-                    <!-- Church Elder -->
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Mzee wa Kanisa (Referee)
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-user-tie text-gray-400"></i>
-                            </div>
-                            <input type="text" name="church_elder" value="{{ old('church_elder') }}"
-                                   class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none"
-                                   placeholder="Jina la mzee wa kanisa anayekujua">
-                        </div>
-                    </div>
                 </div>
             </div>
 
-            <!-- Step 4: Family Information -->
-            <div id="step-4" class="step-content p-6">
-                <div class="flex items-center mb-6 pb-3 border-b border-gray-200">
-                    <div class="h-10 w-10 bg-pink-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-heart text-pink-600"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-lg font-bold text-gray-900">Taarifa za Familia</h3>
-                        <p class="text-sm text-gray-600">Taarifa za mwenzi na jirani kwa dharura</p>
-                    </div>
-                </div>
-
-                <!-- Spouse Information -->
-                <div class="mb-6">
-                    <h4 class="text-md font-semibold text-gray-800 mb-3 flex items-center">
-                        <i class="fas fa-ring text-primary-600 mr-2"></i> Taarifa za Mwenzi/Mke
-                    </h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
-                        <!-- Spouse Name -->
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">
-                                Jina la Mwenzi/Mke
-                            </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="fas fa-user-friends text-gray-400"></i>
-                                </div>
-                                <input type="text" name="spouse_name" value="{{ old('spouse_name') }}"
-                                       class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none bg-white"
-                                       placeholder="Jina kamili la mwenzi">
-                            </div>
-                        </div>
-
-                        <!-- Spouse Phone -->
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">
-                                Simu ya Mwenzi/Mke
-                            </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="fas fa-phone text-gray-400"></i>
-                                </div>
-                                <input type="tel" name="spouse_phone" value="{{ old('spouse_phone') }}"
-                                       class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none bg-white"
-                                       placeholder="0712 345 678">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Neighbor/Emergency Contact -->
-                <div>
-                    <h4 class="text-md font-semibold text-gray-800 mb-3 flex items-center">
-                        <i class="fas fa-people-arrows text-primary-600 mr-2"></i> Mawasiliano ya Dharura
-                    </h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded-lg">
-                        <!-- Neighbor Name -->
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">
-                                Jina la Jirani/Ndugu
-                            </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="fas fa-user-tie text-gray-400"></i>
-                                </div>
-                                <input type="text" name="neighbor_name" value="{{ old('neighbor_name') }}"
-                                       class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none bg-white"
-                                       placeholder="Jina la jirani/ndugu">
-                            </div>
-                        </div>
-
-                        <!-- Neighbor Phone -->
-                        <div>
-                            <label class="block text-sm font-semibold text-gray-900 mb-2">
-                                Simu ya Jirani/Ndugu
-                            </label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <i class="fas fa-phone text-gray-400"></i>
-                                </div>
-                                <input type="tel" name="neighbor_phone" value="{{ old('neighbor_phone') }}"
-                                       class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none bg-white"
-                                       placeholder="0712 345 678">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Step 5: Review & Submit -->
-            <div id="step-5" class="step-content p-6">
+            <!-- Step 3: Review & Submit -->
+            <div id="step-3" class="step-content p-6">
                 <div class="flex items-center mb-6 pb-3 border-b border-gray-200">
                     <div class="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
                         <i class="fas fa-check-circle text-green-600"></i>
@@ -629,7 +392,7 @@
                         <div>
                             <h4 class="font-semibold text-gray-800 mb-2">Taarifa Zinazozalishwa Moja kwa Moja</h4>
                             <ul class="text-sm text-gray-600 space-y-1">
-                                <li><i class="fas fa-hashtag text-blue-500 mr-2"></i><strong>Namba ya Muumini:</strong> Itazalishwa moja kwa moja baada ya usajili</li>
+                                <li><i class="fas fa-hashtag text-blue-500 mr-2"></i><strong>Namba ya Mwanafunzi:</strong> Itazalishwa moja kwa moja baada ya usajili</li>
                                 <li><i class="fas fa-key text-blue-500 mr-2"></i><strong>Nenosiri:</strong> Jina lako la ukoo (last name) litatumika kama nenosiri</li>
                             </ul>
                         </div>
@@ -637,15 +400,15 @@
                 </div>
 
                 <!-- Important Notice -->
-                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
                     <div class="flex items-start">
-                        <div class="h-10 w-10 bg-yellow-100 rounded-lg flex items-center justify-center mr-3 shrink-0">
-                            <i class="fas fa-exclamation-triangle text-yellow-600"></i>
+                        <div class="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center mr-3 shrink-0">
+                            <i class="fas fa-check-circle text-green-600"></i>
                         </div>
                         <div>
-                            <h4 class="font-semibold text-gray-800 mb-2">Taarifa Muhimu</h4>
+                            <h4 class="font-semibold text-gray-800 mb-2">Akaunti Yako Itakuwa Tayari Mara Moja</h4>
                             <p class="text-sm text-gray-600">
-                                Baada ya kujisajili, akaunti yako itahitaji <strong>kuthibitishwa na msimamizi</strong> wa Kanisa kabla ya kuweza kuingia kwenye mfumo. Utapokea ujumbe wakati akaunti yako itakapoidhinishwa.
+                                Baada ya kujisajili, akaunti yako itakuwa <strong>hai moja kwa moja</strong> na utaweza kuingia kwenye mfumo kwa kutumia namba yako ya mwanafunzi na nenosiri (jina la ukoo kwa herufi ndogo).
                             </p>
                         </div>
                     </div>
@@ -668,8 +431,20 @@
                             <span id="summary-gender" class="font-medium text-gray-900 ml-2">-</span>
                         </div>
                         <div>
-                            <span class="text-gray-500">Jumuiya:</span>
-                            <span id="summary-jumuiya" class="font-medium text-gray-900 ml-2">-</span>
+                            <span class="text-gray-500">Mwaka:</span>
+                            <span id="summary-year" class="font-medium text-gray-900 ml-2">-</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Kozi:</span>
+                            <span id="summary-course" class="font-medium text-gray-900 ml-2">-</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Chuo:</span>
+                            <span id="summary-university" class="font-medium text-gray-900 ml-2">-</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Kanisa:</span>
+                            <span id="summary-church" class="font-medium text-gray-900 ml-2">-</span>
                         </div>
                     </div>
                 </div>
@@ -678,7 +453,7 @@
                 <div class="flex items-start mb-4">
                     <input type="checkbox" id="terms" required class="mt-1 h-4 w-4 text-primary-600 rounded">
                     <label for="terms" class="ml-2 text-sm text-gray-600">
-                        Nathibitisha kuwa taarifa nilizojaza ni za kweli na sahihi. Naelewa kuwa kutoa taarifa za uongo kunaweza kusababisha kufutwa uanachama.
+                        Nathibitisha kuwa taarifa nilizojaza ni za kweli na sahihi. Naelewa kuwa kutoa taarifa za uongo kunaweza kusababisha kufutwa uanachama wa fellowship.
                     </label>
                 </div>
             </div>
@@ -727,11 +502,8 @@
 
     <script>
         let currentStep = 1;
-        const totalSteps = 5;
+        const totalSteps = 3;
 
-        // ========================================
-        // Custom Alert Modal Functions
-        // ========================================
         function showRegisterAlert(type, title, message) {
             const modal = document.getElementById('registerAlertModal');
             const content = document.getElementById('registerAlertModalContent');
@@ -740,38 +512,19 @@
             const titleEl = document.getElementById('registerAlertTitle');
             const messageEl = document.getElementById('registerAlertMessage');
 
-            // Configure based on type
             const configs = {
-                'success': {
-                    bgColor: 'bg-green-100',
-                    iconColor: 'text-green-600',
-                    icon: 'fas fa-check-circle'
-                },
-                'error': {
-                    bgColor: 'bg-red-100',
-                    iconColor: 'text-red-600',
-                    icon: 'fas fa-times-circle'
-                },
-                'warning': {
-                    bgColor: 'bg-yellow-100',
-                    iconColor: 'text-yellow-600',
-                    icon: 'fas fa-exclamation-triangle'
-                },
-                'info': {
-                    bgColor: 'bg-blue-100',
-                    iconColor: 'text-blue-600',
-                    icon: 'fas fa-info-circle'
-                }
+                'success': { bgColor: 'bg-green-100', iconColor: 'text-green-600', icon: 'fas fa-check-circle' },
+                'error': { bgColor: 'bg-red-100', iconColor: 'text-red-600', icon: 'fas fa-times-circle' },
+                'warning': { bgColor: 'bg-yellow-100', iconColor: 'text-yellow-600', icon: 'fas fa-exclamation-triangle' },
+                'info': { bgColor: 'bg-blue-100', iconColor: 'text-blue-600', icon: 'fas fa-info-circle' }
             };
 
             const config = configs[type] || configs['warning'];
-
             iconContainer.className = `h-16 w-16 rounded-full flex items-center justify-center mx-auto mb-4 ${config.bgColor}`;
             iconClass.className = `${config.icon} text-3xl ${config.iconColor}`;
             titleEl.textContent = title;
             messageEl.textContent = message;
 
-            // Show modal
             modal.classList.remove('hidden');
             setTimeout(() => {
                 content.classList.remove('scale-95');
@@ -782,36 +535,25 @@
         function closeRegisterAlertModal() {
             const modal = document.getElementById('registerAlertModal');
             const content = document.getElementById('registerAlertModalContent');
-
             content.classList.remove('scale-100');
             content.classList.add('scale-95');
-
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 200);
+            setTimeout(() => { modal.classList.add('hidden'); }, 200);
         }
 
-        // Close modal on backdrop click
         document.getElementById('registerAlertModal')?.addEventListener('click', function(e) {
             if (e.target === this) closeRegisterAlertModal();
         });
 
-        // Close modal with Escape key
         document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                closeRegisterAlertModal();
-            }
+            if (event.key === 'Escape') closeRegisterAlertModal();
         });
 
         function showStep(step) {
-            // Hide all steps
             for (let i = 1; i <= totalSteps; i++) {
                 document.getElementById(`step-${i}`).classList.remove('active');
             }
-            // Show current step
             document.getElementById(`step-${step}`).classList.add('active');
 
-            // Update step indicators
             for (let i = 1; i <= totalSteps; i++) {
                 const indicator = document.getElementById(`step-indicator-${i}`);
                 const line = document.getElementById(`step-line-${i}`);
@@ -835,15 +577,11 @@
                 }
             }
 
-            // Show/hide navigation buttons
             document.getElementById('prevBtn').classList.toggle('hidden', step === 1);
             document.getElementById('nextBtn').classList.toggle('hidden', step === totalSteps);
             document.getElementById('submitBtn').classList.toggle('hidden', step !== totalSteps);
 
-            // Update summary on last step
-            if (step === totalSteps) {
-                updateSummary();
-            }
+            if (step === totalSteps) updateSummary();
         }
 
         function validateStep(step) {
@@ -859,13 +597,10 @@
                     field.classList.remove('border-red-500');
                 }
 
-                // Special handling for radio buttons
                 if (field.type === 'radio') {
                     const radioGroup = stepElement.querySelectorAll(`input[name="${field.name}"]`);
                     const isChecked = Array.from(radioGroup).some(r => r.checked);
-                    if (!isChecked) {
-                        isValid = false;
-                    }
+                    if (!isChecked) isValid = false;
                 }
             });
 
@@ -873,7 +608,6 @@
         }
 
         function changeStep(direction) {
-            // Validate current step before moving forward
             if (direction === 1 && !validateStep(currentStep)) {
                 showRegisterAlert('warning', 'Taarifa Hazijajazwa', 'Tafadhali jaza sehemu zote zenye alama ya * (nyekundu) kabla ya kuendelea.');
                 return;
@@ -884,7 +618,6 @@
             if (currentStep > totalSteps) currentStep = totalSteps;
             showStep(currentStep);
 
-            // Scroll to top of form
             document.getElementById('registrationForm').scrollIntoView({ behavior: 'smooth' });
         }
 
@@ -894,44 +627,23 @@
             const lastName = document.querySelector('[name="last_name"]').value || '';
             const phone = document.querySelector('[name="phone"]').value || '-';
             const gender = document.querySelector('[name="gender"]:checked');
-            const jumuiyaSelect = document.querySelector('[name="jumuiya_id"]');
-            const jumuiya = jumuiyaSelect.options[jumuiyaSelect.selectedIndex]?.text || '-';
+            const yearSelect = document.querySelector('[name="year_of_study"]');
+            const year = yearSelect.options[yearSelect.selectedIndex]?.text || '-';
+            const course = document.querySelector('[name="course_program"]').value || '-';
+            const university = document.querySelector('[name="university"]').value || '-';
+            const churchSelect = document.querySelector('[name="church"]');
+            const church = churchSelect.options[churchSelect.selectedIndex]?.text || '-';
 
             document.getElementById('summary-name').textContent = `${firstName} ${middleName} ${lastName}`.trim() || '-';
             document.getElementById('summary-phone').textContent = phone;
             document.getElementById('summary-gender').textContent = gender ? (gender.value === 'Mme' ? 'Mwanaume' : 'Mwanamke') : '-';
-            document.getElementById('summary-jumuiya').textContent = jumuiya;
+            document.getElementById('summary-year').textContent = year;
+            document.getElementById('summary-course').textContent = course;
+            document.getElementById('summary-university').textContent = university;
+            document.getElementById('summary-church').textContent = church;
         }
 
-        // Initialize
         showStep(1);
-
-        // NIDA counter
-        const nidaInput = document.getElementById('id_number');
-        const nidaCounter = document.getElementById('nida-counter');
-
-        if (nidaInput && nidaCounter) {
-            nidaInput.addEventListener('input', function() {
-                const length = this.value.length;
-                nidaCounter.textContent = `(${length}/20)`;
-
-                if (length === 20) {
-                    nidaCounter.classList.remove('text-primary-600', 'text-red-500');
-                    nidaCounter.classList.add('text-green-600');
-                } else if (length > 0) {
-                    nidaCounter.classList.remove('text-primary-600', 'text-green-600');
-                    nidaCounter.classList.add('text-red-500');
-                } else {
-                    nidaCounter.classList.remove('text-red-500', 'text-green-600');
-                    nidaCounter.classList.add('text-primary-600');
-                }
-            });
-
-            // Initialize counter on page load
-            if (nidaInput.value) {
-                nidaInput.dispatchEvent(new Event('input'));
-            }
-        }
 
         // Age calculator
         const dobInput = document.getElementById('date_of_birth');
@@ -944,40 +656,15 @@
                     const today = new Date();
                     let age = today.getFullYear() - birthDate.getFullYear();
                     const monthDiff = today.getMonth() - birthDate.getMonth();
-
-                    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-                        age--;
-                    }
-
+                    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) age--;
                     ageDisplay.textContent = `Miaka ${age}`;
                 } else {
                     ageDisplay.textContent = '-';
                 }
             });
 
-            // Initialize age on page load
-            if (dobInput.value) {
-                dobInput.dispatchEvent(new Event('change'));
-            }
+            if (dobInput.value) dobInput.dispatchEvent(new Event('change'));
         }
-
-        // NIDA validation on step change
-        const originalValidateStep = validateStep;
-        validateStep = function(step) {
-            const isValid = originalValidateStep(step);
-
-            // Additional NIDA validation on step 1
-            if (step === 1 && isValid) {
-                const nidaField = document.getElementById('id_number');
-                if (nidaField && nidaField.value.length > 0 && nidaField.value.length !== 20) {
-                    nidaField.classList.add('border-red-500');
-                    showRegisterAlert('warning', 'Namba ya NIDA', 'Namba ya NIDA lazima iwe na tarakimu 20 haswa. Sasa una tarakimu ' + nidaField.value.length + '.');
-                    return false;
-                }
-            }
-
-            return isValid;
-        };
     </script>
 </body>
 </html>

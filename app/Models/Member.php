@@ -11,32 +11,23 @@ class Member extends Model
 
     protected $fillable = [
         'member_number',
-        'envelope_number',
         'first_name',
         'middle_name',
         'last_name',
         'date_of_birth',
         'gender',
+        'church',
         'phone',
         'email',
-        'occupation',
+        'year_of_study',
+        'course_program',
+        'university',
+        'registration_number',
+        'room_number',
+        'membership_year',
         'address',
-        'house_number',
-        'block_number',
         'city',
         'region',
-        'baptism_date',
-        'confirmation_date',
-        'membership_date',
-        'marital_status',
-        'spouse_name',
-        'spouse_phone',
-        'children_info',
-        'neighbor_name',
-        'neighbor_phone',
-        'church_elder',
-        'pledge_number',
-        'special_group',
         'ministry_groups',
         'id_number',
         'is_active',
@@ -48,15 +39,11 @@ class Member extends Model
 
     protected $casts = [
         'date_of_birth' => 'date',
-        'baptism_date' => 'date',
-        'confirmation_date' => 'date',
-        'membership_date' => 'date',
         'is_active' => 'boolean',
-        'children_info' => 'array',
         'ministry_groups' => 'array',
+        'year_of_study' => 'integer',
     ];
 
-    // Relationships
     public function user()
     {
         return $this->belongsTo(User::class);
@@ -77,74 +64,61 @@ class Member extends Model
         return $this->hasOne(Jumuiya::class, 'leader_id');
     }
 
-    public function incomes()
+    public function contributions()
     {
-        return $this->hasMany(Income::class);
+        return $this->hasMany(Contribution::class);
     }
 
-    public function pledges()
+    public function attendanceRecords()
     {
-        return $this->hasMany(Pledge::class);
+        return $this->hasMany(AttendanceRecord::class);
     }
 
-    public function pledgePayments()
-    {
-        return $this->hasMany(PledgePayment::class);
-    }
-
-    // Accessor for full name
     public function getFullNameAttribute()
     {
         return trim("{$this->first_name} {$this->middle_name} {$this->last_name}");
     }
 
-    // Scope for active members
     public function scopeActive($query)
     {
         return $query->where('is_active', true);
     }
 
-    // Get age
+    public function scopeByYear($query, $year)
+    {
+        return $query->where('year_of_study', $year);
+    }
+
+    public function scopeByCourse($query, $course)
+    {
+        return $query->where('course_program', $course);
+    }
+
     public function getAgeAttribute()
     {
         return $this->date_of_birth ? \Carbon\Carbon::parse($this->date_of_birth)->age : null;
     }
 
-    // Get age group
-    public function getAgeGroupAttribute()
+    public function getYearLabelAttribute()
     {
-        $age = $this->age;
-
-        if (!$age) {
-            return null;
-        }
-
-        if ($age < 18) {
-            return 'Watoto';
-        } elseif ($age >= 18 && $age < 35) {
-            return 'Vijana';
-        } elseif ($age >= 35 && $age < 60) {
-            return 'Wazima';
-        } else {
-            return 'Wazee';
-        }
+        $labels = [1 => 'Mwaka wa Kwanza', 2 => 'Mwaka wa Pili', 3 => 'Mwaka wa Tatu', 4 => 'Mwaka wa Nne'];
+        return $labels[$this->year_of_study] ?? 'N/A';
     }
 
-    // Generate unique envelope number
-    public static function generateEnvelopeNumber()
+    public static function generateMemberNumber()
     {
         $year = date('Y');
         $lastMember = static::whereYear('created_at', $year)
-            ->whereNotNull('envelope_number')
             ->orderBy('id', 'desc')
             ->first();
 
-        if ($lastMember && $lastMember->envelope_number) {
-            $sequence = intval(substr($lastMember->envelope_number, -4)) + 1;
+        if ($lastMember && $lastMember->member_number) {
+            $parts = explode('-', $lastMember->member_number);
+            $sequence = intval(end($parts)) + 1;
         } else {
             $sequence = 1;
         }
 
-        return 'ENV' . $year . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+        return 'CASFETA-' . $year . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
     }
 }

@@ -1,16 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Ongeza Jumuiya - Mfumo wa Kanisa')
-@section('page-title', 'Ongeza Jumuiya')
-@section('page-subtitle', 'Sajili jumuiya mpya')
+@section('title', 'Ongeza Seli - CASFETA Fellowship')
+@section('page-title', 'Ongeza Seli')
+@section('page-subtitle', 'Sajili seli mpya')
 
 @section('content')
 <div class="space-y-6">
     <!-- Header -->
     <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900">Ongeza Jumuiya Mpya</h1>
-            <p class="text-gray-600 mt-2">Jaza fomu hii kusajili jumuiya mpya</p>
+            <h1 class="text-3xl font-bold text-gray-900">Ongeza Seli Mpya</h1>
+            <p class="text-gray-600 mt-2">Jaza fomu hii kusajili seli mpya</p>
         </div>
         <a href="{{ route('jumuiyas.index') }}"
            class="text-gray-700 px-5 py-2.5 rounded-xl transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg bg-gray-200 hover:bg-gray-300">

@@ -3,17 +3,18 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Income;
-use App\Models\Expense;
+use App\Models\Member;
+use App\Models\Attendance;
+use App\Models\AttendanceRecord;
+use App\Models\Contribution;
+use App\Models\Event;
+use App\Models\Jumuiya;
 use App\Models\Setting;
-use App\Models\IncomeCategory;
-use App\Models\ExpenseCategory;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
-use App\Exports\FinancialReportExport;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\DB;
 
 class ReportController extends Controller
 {
@@ -23,14 +24,14 @@ class ReportController extends Controller
     private function getSettings()
     {
         $settings = (object) [
-            'company_name' => null,
-            'address' => null,
+            'company_name' => 'CASFETA Fellowship',
+            'address' => 'UDOM CIVE',
             'phone' => null,
             'email' => null,
         ];
 
         try {
-            $settings->company_name = Setting::get('company_name');
+            $settings->company_name = Setting::get('company_name') ?? 'CASFETA Fellowship';
             $settings->address = Setting::get('address');
             $settings->phone = Setting::get('phone');
             $settings->email = Setting::get('email');
@@ -41,156 +42,29 @@ class ReportController extends Controller
         return $settings;
     }
 
-    private function shouldReturnJson(Request $request): bool
-    {
-        return $request->expectsJson() || $request->isJson() || $request->ajax();
-    }
-
-    private function storePdf(array $data, string $title): array
-    {
-        $pdf = Pdf::loadView('panel.reports.pdf.financial-report', $data);
-        $pdf->setPaper('A4', 'portrait');
-
-        $filename = Str::slug($title, '_') . '_' . now()->format('Y-m-d_H-i-s') . '.pdf';
-        $filepath = 'exports/reports/' . $filename;
-
-        Storage::disk('public')->put($filepath, $pdf->output());
-
-        return [
-            'filename' => $filename,
-            'filepath' => $filepath,
-            'download_url' => route('reports.download', ['filename' => $filename]),
-        ];
-    }
-
-    private function storeExcel(array $incomeData, array $expenseData, string $title, string $periodText): array
-    {
-        $filename = Str::slug($title, '_') . '_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
-        $filepath = 'exports/' . $filename;
-
-        Excel::store(new FinancialReportExport($incomeData, $expenseData, $title, $periodText), $filepath, 'public');
-
-        return [
-            'filename' => $filename,
-            'filepath' => $filepath,
-            'download_url' => route('reports.download', ['filename' => $filename]),
-        ];
-    }
-
-    private function storeCsv(array $incomeData, array $expenseData, string $title, string $periodText): array
-    {
-        $filename = Str::slug($title, '_') . '_' . now()->format('Y-m-d_H-i-s') . '.csv';
-        $filepath = 'exports/reports/' . $filename;
-
-        $stream = fopen('php://temp', 'w+');
-
-        fwrite($stream, chr(0xEF) . chr(0xBB) . chr(0xBF));
-        fputcsv($stream, [$title]);
-        fputcsv($stream, ['Kipindi', $periodText]);
-        fputcsv($stream, ['Imetengenezwa', now()->format('d/m/Y H:i')]);
-        fputcsv($stream, []);
-
-        $totalIncome = collect($incomeData)->sum('amount');
-        $totalExpense = collect($expenseData)->sum('amount');
-        fputcsv($stream, ['MUHTASARI']);
-        fputcsv($stream, ['Jumla ya Mapato', $totalIncome]);
-        fputcsv($stream, ['Jumla ya Matumizi', $totalExpense]);
-        fputcsv($stream, ['Salio', $totalIncome - $totalExpense]);
-        fputcsv($stream, []);
-
-        if (!empty($incomeData)) {
-            fputcsv($stream, ['MAPATO']);
-            fputcsv($stream, ['Tarehe', 'Kategoria', 'Maelezo', 'Mchangiaji', 'Kiasi (TZS)']);
-            foreach ($incomeData as $item) {
-                fputcsv($stream, [
-                    Carbon::parse($item['date'])->format('d/m/Y'),
-                    $item['category'] ?? '-',
-                    $item['description'] ?? '-',
-                    $item['contributor'] ?? '-',
-                    $item['amount'] ?? 0,
-                ]);
-            }
-            fputcsv($stream, ['', '', '', 'JUMLA YA MAPATO', $totalIncome]);
-            fputcsv($stream, []);
-        }
-
-        if (!empty($expenseData)) {
-            fputcsv($stream, ['MATUMIZI']);
-            fputcsv($stream, ['Tarehe', 'Kategoria', 'Maelezo', 'Kiasi (TZS)']);
-            foreach ($expenseData as $item) {
-                fputcsv($stream, [
-                    Carbon::parse($item['date'])->format('d/m/Y'),
-                    $item['category'] ?? '-',
-                    $item['description'] ?? '-',
-                    $item['amount'] ?? 0,
-                ]);
-            }
-            fputcsv($stream, ['', '', 'JUMLA YA MATUMIZI', $totalExpense]);
-        }
-
-        rewind($stream);
-        Storage::disk('public')->put($filepath, stream_get_contents($stream));
-        fclose($stream);
-
-        return [
-            'filename' => $filename,
-            'filepath' => $filepath,
-            'download_url' => route('reports.download', ['filename' => $filename]),
-        ];
-    }
-
-    public function download(Request $request, string $filename)
-    {
-        $safeFilename = basename($filename);
-        if ($safeFilename !== $filename) {
-            abort(404);
-        }
-
-        if (!preg_match('/^[A-Za-z0-9_.-]+$/', $safeFilename)) {
-            abort(404);
-        }
-
-        // Check multiple possible directories
-        $paths = [
-            'exports/reports/' . $safeFilename,
-            'exports/' . $safeFilename,
-            'exports/pastoral-services/' . $safeFilename,
-            'exports/sadaka/' . $safeFilename,
-            'exports/ahadi/' . $safeFilename,
-        ];
-
-        foreach ($paths as $path) {
-            if (Storage::disk('public')->exists($path)) {
-                return Storage::disk('public')->download($path, $safeFilename);
-            }
-        }
-
-        abort(404);
-    }
-
     /**
      * Get date range based on period type
      */
     private function getDateRange($period, $startDate = null, $endDate = null)
     {
         switch ($period) {
-            case 'weekly':
+            case 'week':
                 return [
-                    'start' => Carbon::now()->subDays(7)->startOfDay(),
-                    'end' => Carbon::now()->endOfDay(),
-                    'text' => 'Wiki Iliyopita (' . Carbon::now()->subDays(7)->format('d/m/Y') . ' - ' . Carbon::now()->format('d/m/Y') . ')'
+                    'start' => Carbon::now()->startOfWeek(),
+                    'end' => Carbon::now()->endOfWeek(),
+                    'text' => 'Wiki Hii (' . Carbon::now()->startOfWeek()->format('d/m/Y') . ' - ' . Carbon::now()->endOfWeek()->format('d/m/Y') . ')'
                 ];
-            case 'monthly':
+            case 'month':
                 return [
-                    'start' => Carbon::now()->subDays(30)->startOfDay(),
-                    'end' => Carbon::now()->endOfDay(),
-                    'text' => 'Mwezi Uliopita (' . Carbon::now()->subDays(30)->format('d/m/Y') . ' - ' . Carbon::now()->format('d/m/Y') . ')'
+                    'start' => Carbon::now()->startOfMonth(),
+                    'end' => Carbon::now()->endOfMonth(),
+                    'text' => 'Mwezi Huu (' . Carbon::now()->format('F Y') . ')'
                 ];
-            case 'yearly':
+            case 'year':
                 return [
-                    'start' => Carbon::now()->subYear()->startOfDay(),
-                    'end' => Carbon::now()->endOfDay(),
-                    'text' => 'Mwaka Uliopita (' . Carbon::now()->subYear()->format('d/m/Y') . ' - ' . Carbon::now()->format('d/m/Y') . ')'
+                    'start' => Carbon::now()->startOfYear(),
+                    'end' => Carbon::now()->endOfYear(),
+                    'text' => 'Mwaka Huu (' . Carbon::now()->format('Y') . ')'
                 ];
             case 'custom':
                 $start = $startDate ? Carbon::parse($startDate)->startOfDay() : Carbon::now()->startOfMonth();
@@ -210,541 +84,1310 @@ class ReportController extends Controller
     }
 
     /**
-     * Get income data for report
-     */
-    private function getIncomeData($startDate, $endDate)
-    {
-        $incomes = Income::with(['category', 'member'])
-            ->whereBetween('collection_date', [$startDate, $endDate])
-            ->orderBy('collection_date', 'desc')
-            ->get();
-
-        return $incomes->map(function ($income) {
-            return [
-                'date' => $income->collection_date->format('Y-m-d'),
-                'category' => $income->category->name ?? 'Bila Kategoria',
-                'description' => $income->notes ?? $income->category->name ?? '-',
-                'contributor' => $income->member->full_name ?? '-',
-                'amount' => $income->amount
-            ];
-        })->toArray();
-    }
-
-    /**
-     * Get expense data for report
-     */
-    private function getExpenseData($startDate, $endDate)
-    {
-        // Expense uses year and month columns, not a date column
-        $startYear = $startDate->year;
-        $startMonth = $startDate->month;
-        $endYear = $endDate->year;
-        $endMonth = $endDate->month;
-
-        $expenses = Expense::with('category')
-            ->where(function ($query) use ($startYear, $startMonth, $endYear, $endMonth) {
-                // Handle date range spanning across years/months
-                $query->where(function ($q) use ($startYear, $startMonth, $endYear, $endMonth) {
-                    if ($startYear == $endYear) {
-                        // Same year
-                        $q->where('year', $startYear)
-                          ->whereBetween('month', [$startMonth, $endMonth]);
-                    } else {
-                        // Different years
-                        $q->where(function ($sq) use ($startYear, $startMonth) {
-                            $sq->where('year', $startYear)
-                               ->where('month', '>=', $startMonth);
-                        })->orWhere(function ($sq) use ($endYear, $endMonth) {
-                            $sq->where('year', $endYear)
-                               ->where('month', '<=', $endMonth);
-                        })->orWhere(function ($sq) use ($startYear, $endYear) {
-                            $sq->where('year', '>', $startYear)
-                               ->where('year', '<', $endYear);
-                        });
-                    }
-                });
-            })
-            ->orderBy('year', 'desc')
-            ->orderBy('month', 'desc')
-            ->get();
-
-        return $expenses->map(function ($expense) {
-            // Create a date from year and month for display
-            $date = Carbon::createFromDate($expense->year, $expense->month, 1);
-            return [
-                'date' => $date,
-                'category' => $expense->category->name ?? 'Bila Kategoria',
-                'description' => $expense->notes ?? $expense->payee ?? '-',
-                'amount' => $expense->amount
-            ];
-        })->toArray();
-    }
-
-    /**
-     * Group data by category
-     */
-    private function groupByCategory($data)
-    {
-        $grouped = [];
-        foreach ($data as $item) {
-            $category = $item['category'];
-            if (!isset($grouped[$category])) {
-                $grouped[$category] = [];
-            }
-            $grouped[$category][] = $item;
-        }
-        return $grouped;
-    }
-
-    /**
      * Display reports index page
      */
     public function index()
     {
-        return redirect()->route('export.excel');
-    }
-
-    /**
-     * Print report view
-     */
-    public function print(Request $request)
-    {
-        $period = $request->get('period', 'monthly');
-        $type = $request->get('type', 'mapato_matumizi');
-
+        // Get members statistics for the tab
+        $period = 'year';
         $dateRange = $this->getDateRange($period);
-        $settings = $this->getSettings();
 
-        $incomeData = $this->getIncomeData($dateRange['start'], $dateRange['end']);
-        $expenseData = $this->getExpenseData($dateRange['start'], $dateRange['end']);
+        // Get members statistics
+        $totalMembers = Member::count();
+        $activeMembers = Member::where('is_active', true)->count();
+        $maleMembers = Member::where('gender', 'Mme')->count();
+        $femaleMembers = Member::where('gender', 'Mke')->count();
 
-        $totalIncome = collect($incomeData)->sum('amount');
-        $totalExpense = collect($expenseData)->sum('amount');
+        // Members by year of study
+        $membersByYear = Member::select('year_of_study', DB::raw('count(*) as count'))
+            ->whereNotNull('year_of_study')
+            ->groupBy('year_of_study')
+            ->orderBy('year_of_study')
+            ->get();
 
-        $title = $this->getReportTitle($type, $period);
+        // Members by course/program
+        $membersByCourse = Member::select('course_program', DB::raw('count(*) as count'))
+            ->whereNotNull('course_program')
+            ->groupBy('course_program')
+            ->orderByDesc('count')
+            ->limit(10)
+            ->get();
 
-        return view('panel.reports.print', [
-            'settings' => $settings,
-            'title' => $title,
-            'period_text' => $dateRange['text'],
-            'income_data' => $incomeData,
-            'expense_data' => $expenseData,
-            'total_income' => $totalIncome,
-            'total_expense' => $totalExpense,
-            'start_date' => $dateRange['start']->format('d/m/Y'),
-            'end_date' => $dateRange['end']->format('d/m/Y')
-        ]);
+        // Members by Seli
+        $membersBySeli = Jumuiya::withCount('members')
+            ->orderByDesc('members_count')
+            ->get();
+
+        // New members in period
+        $newMembers = Member::whereBetween('created_at', [$dateRange['start'], $dateRange['end']])->count();
+
+        // Monthly registration trend
+        $registrationTrend = Member::select(
+            DB::raw('MONTH(created_at) as month'),
+            DB::raw('YEAR(created_at) as year'),
+            DB::raw('count(*) as count')
+        )
+            ->where('created_at', '>=', Carbon::now()->subMonths(12))
+            ->groupBy('year', 'month')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
+
+        // Get attendance statistics
+        $totalSessions = Attendance::whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])->count();
+        $attendanceRecords = AttendanceRecord::whereHas('attendance', function($query) use ($dateRange) {
+            $query->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->get();
+        
+        $presentCount = $attendanceRecords->where('status', 'present')->count();
+        $absentCount = $attendanceRecords->where('status', 'absent')->count();
+        $excusedCount = $attendanceRecords->where('status', 'excused')->count();
+        $attendanceRate = $attendanceRecords->count() > 0 ? 
+            round(($presentCount / $attendanceRecords->count()) * 100, 1) : 0;
+
+        $attendanceBySession = Attendance::with(['records.member'])
+            ->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('meeting_date', 'desc')
+            ->get();
+
+        // Attendance by type (like attendance controller)
+        $attendanceByType = Attendance::select('meeting_type', DB::raw('count(*) as sessions'))
+            ->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('meeting_type')
+            ->get();
+
+        // Weekly attendance trend (like attendance controller)
+        $attendanceTrend = Attendance::select(
+            DB::raw('WEEK(meeting_date) as week'),
+            DB::raw('YEAR(meeting_date) as year'),
+            DB::raw('count(*) as sessions')
+        )
+            ->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('year', 'week')
+            ->orderBy('year')
+            ->orderBy('week')
+            ->get();
+
+        // Top attendees (like attendance controller)
+        $topAttendees = Member::withCount(['attendanceRecords as present_count' => function($q) use ($dateRange) {
+            $q->where('status', 'present')
+              ->whereHas('attendance', function($sq) use ($dateRange) {
+                  $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+              });
+        }])
+            ->whereHas('attendanceRecords', function($q) use ($dateRange) {
+                $q->whereHas('attendance', function($sq) use ($dateRange) {
+                    $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                });
+            })
+            ->orderBy('present_count', 'desc')
+            ->limit(10)
+            ->get();
+
+        // Attendance by Seli (Grouped by small groups)
+        $attendanceBySeli = Jumuiya::with(['members' => function($query) use ($dateRange) {
+            $query->withCount(['attendanceRecords as present_count' => function($q) use ($dateRange) {
+                $q->where('status', 'present')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->withCount(['attendanceRecords as absent_count' => function($q) use ($dateRange) {
+                $q->where('status', 'absent')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->withCount(['attendanceRecords as excused_count' => function($q) use ($dateRange) {
+                $q->where('status', 'excused')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->whereHas('attendanceRecords', function($q) use ($dateRange) {
+                $q->whereHas('attendance', function($sq) use ($dateRange) {
+                    $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                });
+            });
+        }])
+        ->whereHas('members.attendanceRecords', function($q) use ($dateRange) {
+            $q->whereHas('attendance', function($sq) use ($dateRange) {
+                $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+            });
+        })
+        ->get()
+        ->map(function($jumuiya) {
+            $totalSessions = Attendance::whereBetween('meeting_date', [request('start_date', now()->subMonths(3)), request('end_date', now())])->count();
+            $jumuiya->total_members = $jumuiya->members->count();
+            $jumuiya->total_present = $jumuiya->members->sum('present_count');
+            $jumuiya->total_absent = $jumuiya->members->sum('absent_count');
+            $jumuiya->total_excused = $jumuiya->members->sum('excused_count');
+            $jumuiya->attendance_rate = $totalSessions > 0 ? round(($jumuiya->total_present / ($jumuiya->total_members * $totalSessions)) * 100, 1) : 0;
+            return $jumuiya;
+        });
+
+        // Get contributions statistics
+        $totalContributions = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->sum('amount');
+        $contributionCount = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->count();
+        
+        $averageContribution = $contributionCount > 0 ? round($totalContributions / $contributionCount) : 0;
+        
+        // Contributors count (like contributions controller)
+        $uniqueContributors = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->distinct('member_id')
+            ->count('member_id');
+        
+        // Monthly contribution trend (like contributions controller)
+        $contributionTrend = Contribution::select(
+            DB::raw('MONTH(contribution_date) as month'),
+            DB::raw('YEAR(contribution_date) as year'),
+            DB::raw('SUM(amount) as total'),
+            DB::raw('COUNT(*) as count')
+        )
+            ->where('contribution_date', '>=', Carbon::now()->subMonths(12))
+            ->groupBy('year', 'month')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
+        
+        // Contributions by month for chart (like contributions controller)
+        $contributionsByMonth = Contribution::select(
+                DB::raw('DATE_FORMAT(contribution_date, "%Y-%m") as month'),
+                DB::raw('SUM(amount) as total'),
+                DB::raw('COUNT(*) as count')
+            )
+            ->whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+        
+        // Contributions by type (like contributions controller)
+        $contributionsByType = Contribution::select('description', DB::raw('SUM(amount) as total'), DB::raw('COUNT(*) as count'))
+            ->whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('description')
+            ->orderByDesc('total')
+            ->limit(10)
+            ->get();
+        
+        // Top contributors (like contributions controller)
+        $topContributors = Member::withSum(['contributions as total_contribution' => function($q) use ($dateRange) {
+            $q->whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']]);
+        }], 'amount')
+            ->having('total_contribution', '>', 0)
+            ->orderByDesc('total_contribution')
+            ->limit(10)
+            ->get();
+        
+        // Recent contributions (like contributions controller)
+        $recentContributions = Contribution::with('member')
+            ->whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('contribution_date', 'desc')
+            ->limit(10)
+            ->get();
+
+        // Get events statistics (like events controller)
+        $totalEvents = Event::whereBetween('event_date', [$dateRange['start'], $dateRange['end']])->count();
+        $upcomingEvents = Event::where('event_date', '>', Carbon::now())
+            ->whereBetween('event_date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('event_date')
+            ->take(5)
+            ->get();
+        $pastEvents = Event::where('event_date', '<', Carbon::now())
+            ->whereBetween('event_date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('event_date', 'desc')
+            ->take(10)
+            ->get();
+        
+        // Events by type (like events controller)
+        $eventsByType = Event::select('event_type', DB::raw('COUNT(*) as count'))
+            ->whereBetween('event_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('event_type')
+            ->orderByDesc('count')
+            ->get();
+        
+        // Monthly events trend (like events controller)
+        $eventsTrend = Event::select(
+            DB::raw('MONTH(event_date) as month'),
+            DB::raw('YEAR(event_date) as year'),
+            DB::raw('count(*) as count')
+        )
+            ->where('event_date', '>=', Carbon::now()->subMonths(12))
+            ->groupBy('year', 'month')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
+        
+        // Recent events list (like events controller)
+        $recentEvents = Event::whereBetween('event_date', [$dateRange['start'], $dateRange['end']])
+            ->orderByDesc('event_date')
+            ->limit(20)
+            ->get();
+
+        return view('panel.reports.index', compact(
+            'totalMembers',
+            'activeMembers',
+            'maleMembers',
+            'femaleMembers',
+            'membersByYear',
+            'membersByCourse',
+            'membersBySeli',
+            'newMembers',
+            'registrationTrend',
+            'dateRange',
+            'period',
+            'totalSessions',
+            'presentCount',
+            'absentCount',
+            'excusedCount',
+            'attendanceRate',
+            'attendanceBySession',
+            'attendanceByType',
+            'attendanceTrend',
+            'attendanceBySeli',
+            'topAttendees',
+            'totalContributions',
+            'contributionCount',
+            'averageContribution',
+            'uniqueContributors',
+            'contributionTrend',
+            'contributionsByMonth',
+            'contributionsByType',
+            'topContributors',
+            'recentContributions',
+            'totalEvents',
+            'upcomingEvents',
+            'pastEvents',
+            'eventsByType',
+            'eventsTrend',
+            'recentEvents'
+        ));
     }
 
     /**
-     * Preview report
+     * Members report
      */
-    public function preview(Request $request)
+    public function members(Request $request)
     {
-        $period = $request->get('period', 'monthly');
-        $type = $request->get('type', 'mapato_matumizi');
+        $period = $request->get('period', 'year');
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+
+        $dateRange = $this->getDateRange($period, $startDate, $endDate);
+
+        // Get members statistics
+        $totalMembers = Member::count();
+        $activeMembers = Member::where('is_active', true)->count();
+        $maleMembers = Member::where('gender', 'Mme')->count();
+        $femaleMembers = Member::where('gender', 'Mke')->count();
+
+        // Members by year of study
+        $membersByYear = Member::select('year_of_study', DB::raw('count(*) as count'))
+            ->whereNotNull('year_of_study')
+            ->groupBy('year_of_study')
+            ->orderBy('year_of_study')
+            ->get();
+
+        // Members by course/program
+        $membersByCourse = Member::select('course_program', DB::raw('count(*) as count'))
+            ->whereNotNull('course_program')
+            ->groupBy('course_program')
+            ->orderByDesc('count')
+            ->limit(10)
+            ->get();
+
+        // Members by Seli
+        $membersBySeli = Jumuiya::withCount('members')
+            ->orderByDesc('members_count')
+            ->get();
+
+        // New members in period
+        $newMembers = Member::whereBetween('created_at', [$dateRange['start'], $dateRange['end']])->count();
+
+        // Monthly registration trend
+        $registrationTrend = Member::select(
+            DB::raw('MONTH(created_at) as month'),
+            DB::raw('YEAR(created_at) as year'),
+            DB::raw('count(*) as count')
+        )
+            ->where('created_at', '>=', Carbon::now()->subMonths(12))
+            ->groupBy('year', 'month')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
+
+        return view('panel.reports.members', compact(
+            'totalMembers',
+            'activeMembers',
+            'maleMembers',
+            'femaleMembers',
+            'membersByYear',
+            'membersByCourse',
+            'membersBySeli',
+            'newMembers',
+            'registrationTrend',
+            'dateRange',
+            'period'
+        ));
+    }
+
+    /**
+     * Attendance report
+     */
+    public function attendance(Request $request)
+    {
+        $period = $request->get('period', 'month');
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+
+        $dateRange = $this->getDateRange($period, $startDate, $endDate);
+
+        // Get attendance sessions in period
+        $attendanceSessions = Attendance::whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->orderByDesc('meeting_date')
+            ->get();
+
+        $totalSessions = $attendanceSessions->count();
+
+        // Get attendance records statistics
+        $presentCount = AttendanceRecord::whereHas('attendance', function($q) use ($dateRange) {
+            $q->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->where('status', 'present')->count();
+
+        $absentCount = AttendanceRecord::whereHas('attendance', function($q) use ($dateRange) {
+            $q->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->where('status', 'absent')->count();
+
+        $excusedCount = AttendanceRecord::whereHas('attendance', function($q) use ($dateRange) {
+            $q->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->where('status', 'excused')->count();
+
+        $totalRecords = $presentCount + $absentCount + $excusedCount;
+        $attendanceRate = $totalRecords > 0 ? round(($presentCount / $totalRecords) * 100, 1) : 0;
+
+        // Attendance by meeting type
+        $attendanceByType = Attendance::select('meeting_type', DB::raw('count(*) as sessions'))
+            ->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('meeting_type')
+            ->get();
+
+        // Weekly attendance trend
+        $attendanceTrend = Attendance::select(
+            DB::raw('WEEK(meeting_date) as week'),
+            DB::raw('YEAR(meeting_date) as year'),
+            DB::raw('count(*) as sessions')
+        )
+            ->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('year', 'week')
+            ->orderBy('year')
+            ->orderBy('week')
+            ->get();
+
+        // Per-session attendance data for line chart
+        $sessionTrend = Attendance::withCount([
+                'records as present' => function($q) { $q->where('status', 'present'); },
+                'records as absent' => function($q) { $q->where('status', 'absent'); },
+                'records as excused' => function($q) { $q->where('status', 'excused'); },
+            ])
+            ->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('meeting_date')
+            ->get()
+            ->map(function($a) {
+                return [
+                    'date' => $a->meeting_date->format('d/m'),
+                    'label' => $a->meeting_type_short_label . ' ' . $a->meeting_date->format('d/m'),
+                    'present' => $a->present,
+                    'absent' => $a->absent,
+                    'excused' => $a->excused,
+                ];
+            });
+
+        // Top attendees
+        $topAttendees = Member::withCount(['attendanceRecords as present_count' => function($q) use ($dateRange) {
+            $q->where('status', 'present')
+              ->whereHas('attendance', function($sq) use ($dateRange) {
+                  $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+              });
+        }])
+            ->orderByDesc('present_count')
+            ->limit(10)
+            ->get();
+
+        // Attendance by Seli
+        $attendanceBySeli = Jumuiya::with(['members' => function($query) use ($dateRange) {
+            $query->withCount(['attendanceRecords as present_count' => function($q) use ($dateRange) {
+                $q->where('status', 'present')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->withCount(['attendanceRecords as absent_count' => function($q) use ($dateRange) {
+                $q->where('status', 'absent')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->withCount(['attendanceRecords as excused_count' => function($q) use ($dateRange) {
+                $q->where('status', 'excused')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }]);
+        }])
+        ->withCount('members')
+        ->get()
+        ->map(function($jumuiya) use ($totalSessions) {
+            $jumuiya->total_present = $jumuiya->members->sum('present_count');
+            $jumuiya->total_absent = $jumuiya->members->sum('absent_count');
+            $jumuiya->total_excused = $jumuiya->members->sum('excused_count');
+            $jumuiya->attendance_rate = ($totalSessions > 0 && $jumuiya->members_count > 0)
+                ? round(($jumuiya->total_present / ($jumuiya->members_count * $totalSessions)) * 100, 1)
+                : 0;
+            return $jumuiya;
+        });
+
+        return view('panel.reports.attendance', compact(
+            'totalSessions',
+            'presentCount',
+            'absentCount',
+            'excusedCount',
+            'attendanceRate',
+            'attendanceByType',
+            'attendanceTrend',
+            'sessionTrend',
+            'attendanceBySeli',
+            'topAttendees',
+            'attendanceSessions',
+            'dateRange',
+            'period'
+        ));
+    }
+
+    /**
+     * Generate Attendance PDF Report
+     */
+    public function attendancePDF(Request $request)
+    {
+        $period = $request->get('period', 'month');
+        $dateRange = $this->getDateRange($period);
+
+        // Get attendance data by seli
+        $attendanceBySeli = Jumuiya::with(['members' => function($query) use ($dateRange) {
+            $query->withCount(['attendanceRecords as present_count' => function($q) use ($dateRange) {
+                $q->where('status', 'present')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->withCount(['attendanceRecords as absent_count' => function($q) use ($dateRange) {
+                $q->where('status', 'absent')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->withCount(['attendanceRecords as excused_count' => function($q) use ($dateRange) {
+                $q->where('status', 'excused')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->whereHas('attendanceRecords', function($q) use ($dateRange) {
+                $q->whereHas('attendance', function($sq) use ($dateRange) {
+                    $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                });
+            });
+        }])
+        ->whereHas('members.attendanceRecords', function($q) use ($dateRange) {
+            $q->whereHas('attendance', function($sq) use ($dateRange) {
+                $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+            });
+        })
+        ->get()
+        ->map(function($jumuiya) use ($dateRange) {
+            $totalSessions = Attendance::whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])->count();
+            $jumuiya->total_members = $jumuiya->members->count();
+            $jumuiya->total_present = $jumuiya->members->sum('present_count');
+            $jumuiya->total_absent = $jumuiya->members->sum('absent_count');
+            $jumuiya->total_excused = $jumuiya->members->sum('excused_count');
+            $jumuiya->attendance_rate = $totalSessions > 0 ? round(($jumuiya->total_present / ($jumuiya->total_members * $totalSessions)) * 100, 1) : 0;
+            return $jumuiya;
+        });
+
+        // Generate PDF
+        $pdf = Pdf::loadView('panel.reports.attendance-pdf', [
+            'attendanceBySeli' => $attendanceBySeli,
+            'period' => $period,
+            'dateRange' => $dateRange,
+            'generatedAt' => now()->format('d M Y, H:i')
+        ]);
+
+        $filename = 'attendance-report-' . $period . '-' . now()->format('Y-m-d') . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Generate Daily Attendance PDF
+     */
+    public function dailyAttendancePDF(Request $request)
+    {
+        $date = $request->get('date', now()->format('Y-m-d'));
+        $meetingType = $request->get('meeting_type');
+
+        // Get attendance for the specific date
+        $query = Attendance::with(['records.member', 'creator'])
+            ->whereDate('meeting_date', $date);
+            
+        if ($meetingType) {
+            $query->where('meeting_type', $meetingType);
+        }
+        
+        $attendance = $query->first();
+        
+        if (!$attendance) {
+            return redirect()->back()->with('error', 'Hakuna mahudhurio kwa tarehe uliyochagua.');
+        }
+
+        // Get attendance by seli for this meeting
+        $attendanceBySeli = \App\Models\Jumuiya::with(['members' => function($query) use ($date) {
+            $query->withCount(['attendanceRecords as present_count' => function($q) use ($date) {
+                $q->where('status', 'present')
+                  ->whereHas('attendance', function($sq) use ($date) {
+                      $sq->whereDate('meeting_date', $date);
+                  });
+            }])
+            ->withCount(['attendanceRecords as absent_count' => function($q) use ($date) {
+                $q->where('status', 'absent')
+                  ->whereHas('attendance', function($sq) use ($date) {
+                      $sq->whereDate('meeting_date', $date);
+                  });
+            }])
+            ->withCount(['attendanceRecords as excused_count' => function($q) use ($date) {
+                $q->where('status', 'excused')
+                  ->whereHas('attendance', function($sq) use ($date) {
+                      $sq->whereDate('meeting_date', $date);
+                  });
+            }])
+            ->whereHas('attendanceRecords', function($q) use ($date) {
+                $q->whereHas('attendance', function($sq) use ($date) {
+                    $sq->whereDate('meeting_date', $date);
+                });
+            });
+        }])
+        ->whereHas('members.attendanceRecords', function($q) use ($date) {
+            $q->whereHas('attendance', function($sq) use ($date) {
+                $sq->whereDate('meeting_date', $date);
+            });
+        })
+        ->get()
+        ->map(function($jumuiya) use ($date) {
+            $totalSessions = Attendance::whereDate('meeting_date', $date)->count();
+            $jumuiya->total_members = $jumuiya->members->count();
+            $jumuiya->total_present = $jumuiya->members->sum('present_count');
+            $jumuiya->total_absent = $jumuiya->members->sum('absent_count');
+            $jumuiya->total_excused = $jumuiya->members->sum('excused_count');
+            $jumuiya->attendance_rate = $totalSessions > 0 ? round(($jumuiya->total_present / ($jumuiya->total_members * $totalSessions)) * 100, 1) : 0;
+            return $jumuiya;
+        });
+
+        $pdf = PDF::loadView('panel.reports.daily-attendance-pdf', compact('attendance', 'attendanceBySeli'));
+        
+        $filename = 'daily-attendance-' . $date . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Generate Weekly Attendance PDF
+     */
+    public function weeklyAttendancePDF(Request $request)
+    {
+        $weekStart = $request->get('week_start') 
+            ? \Carbon\Carbon::parse($request->get('week_start'))->startOfWeek() 
+            : now()->startOfWeek();
+        $weekEnd = clone $weekStart;
+        $weekEnd->endOfWeek();
+
+        $pdf = PDF::loadView('panel.reports.weekly-attendance-pdf', compact('weekStart', 'weekEnd'));
+        
+        $filename = 'weekly-attendance-' . $weekStart->format('Y-m-d') . '-to-' . $weekEnd->format('Y-m-d') . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
+    /**
+     * Contributions report
+     */
+    public function contributions(Request $request)
+    {
+        $period = $request->get('period', 'month');
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+
+        $dateRange = $this->getDateRange($period, $startDate, $endDate);
+
+        // Total contributions in period
+        $totalContributions = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->sum('amount');
+
+        $contributionCount = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->count();
+
+        $averageContribution = $contributionCount > 0 ? round($totalContributions / $contributionCount) : 0;
+
+        // Contributors count
+        $uniqueContributors = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->distinct('member_id')
+            ->count('member_id');
+
+        // Monthly contribution trend
+        $contributionTrend = Contribution::select(
+            DB::raw('MONTH(contribution_date) as month'),
+            DB::raw('YEAR(contribution_date) as year'),
+            DB::raw('SUM(amount) as total'),
+            DB::raw('COUNT(*) as count')
+        )
+            ->where('contribution_date', '>=', Carbon::now()->subMonths(12))
+            ->groupBy('year', 'month')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
+
+        // Contributions by type (from description)
+        $contributionsByType = Contribution::select('description', DB::raw('SUM(amount) as total'))
+            ->whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('description')
+            ->orderByDesc('total')
+            ->limit(10)
+            ->get();
+
+        // Top contributors
+        $topContributors = Member::withSum(['contributions as total_contribution' => function($q) use ($dateRange) {
+            $q->whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']]);
+        }], 'amount')
+            ->having('total_contribution', '>', 0)
+            ->orderByDesc('total_contribution')
+            ->limit(10)
+            ->get();
+
+        return view('panel.reports.contributions', compact(
+            'totalContributions',
+            'contributionCount',
+            'averageContribution',
+            'uniqueContributors',
+            'contributionTrend',
+            'contributionsByType',
+            'topContributors',
+            'dateRange',
+            'period'
+        ));
+    }
+
+    /**
+     * Events report
+     */
+    public function events(Request $request)
+    {
+        $period = $request->get('period', 'year');
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+
+        $dateRange = $this->getDateRange($period, $startDate, $endDate);
+
+        // Events statistics
+        $totalEvents = Event::whereBetween('event_date', [$dateRange['start'], $dateRange['end']])->count();
+        $upcomingEvents = Event::where('event_date', '>', Carbon::now())->count();
+        $pastEvents = Event::where('event_date', '<', Carbon::now())
+            ->whereBetween('event_date', [$dateRange['start'], $dateRange['end']])
+            ->count();
+
+        // Events by type
+        $eventsByType = Event::select('event_type', DB::raw('count(*) as count'))
+            ->whereBetween('event_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('event_type')
+            ->orderByDesc('count')
+            ->get();
+
+        // Monthly events trend
+        $eventsTrend = Event::select(
+            DB::raw('MONTH(event_date) as month'),
+            DB::raw('YEAR(event_date) as year'),
+            DB::raw('count(*) as count')
+        )
+            ->where('event_date', '>=', Carbon::now()->subMonths(12))
+            ->groupBy('year', 'month')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
+
+        // Recent events list
+        $recentEvents = Event::whereBetween('event_date', [$dateRange['start'], $dateRange['end']])
+            ->orderByDesc('event_date')
+            ->limit(20)
+            ->get();
+
+        return view('panel.reports.events', compact(
+            'totalEvents',
+            'upcomingEvents',
+            'pastEvents',
+            'eventsByType',
+            'eventsTrend',
+            'recentEvents',
+            'dateRange',
+            'period'
+        ));
+    }
+
+    /**
+     * Download report
+     */
+    public function download(Request $request, string $filename)
+    {
+        $safeFilename = basename($filename);
+        if ($safeFilename !== $filename) {
+            abort(404);
+        }
+
+        if (!preg_match('/^[A-Za-z0-9_.-]+$/', $safeFilename)) {
+            abort(404);
+        }
+
+        $paths = [
+            'exports/reports/' . $safeFilename,
+            'exports/' . $safeFilename,
+        ];
+
+        foreach ($paths as $path) {
+            if (Storage::disk('public')->exists($path)) {
+                return Storage::disk('public')->download($path, $safeFilename);
+            }
+        }
+
+        abort(404);
+    }
+
+    /**
+     * Generate grand PDF report
+     */
+    public function grandReport(Request $request)
+    {
+        $period = $request->get('period', 'month');
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
 
         $dateRange = $this->getDateRange($period, $startDate, $endDate);
         $settings = $this->getSettings();
 
-        $incomeData = [];
-        $expenseData = [];
+        // Members stats
+        $totalMembers = Member::count();
+        $activeMembers = Member::where('is_active', true)->count();
+        $maleMembers = Member::where('gender', 'Mme')->count();
+        $femaleMembers = Member::where('gender', 'Mke')->count();
+        $membersByYear = Member::select('year_of_study', DB::raw('count(*) as count'))
+            ->whereNotNull('year_of_study')
+            ->groupBy('year_of_study')
+            ->orderBy('year_of_study')
+            ->get();
 
-        if ($type === 'mapato' || $type === 'mapato_matumizi' || $type === 'custom') {
-            $incomeData = $this->getIncomeData($dateRange['start'], $dateRange['end']);
+        // Attendance stats
+        $totalSessions = Attendance::whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])->count();
+        $presentCount = AttendanceRecord::whereHas('attendance', function($q) use ($dateRange) {
+            $q->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->where('status', 'present')->count();
+        $totalRecords = AttendanceRecord::whereHas('attendance', function($q) use ($dateRange) {
+            $q->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->count();
+        $attendanceRate = $totalRecords > 0 ? round(($presentCount / $totalRecords) * 100, 1) : 0;
+
+        // Contributions stats
+        $totalContributions = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])->sum('amount');
+        $contributionCount = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])->count();
+
+        // Events stats
+        $totalEvents = Event::whereBetween('event_date', [$dateRange['start'], $dateRange['end']])->count();
+
+        // Seli stats
+        $totalSeli = Jumuiya::count();
+
+        $data = compact(
+            'settings',
+            'dateRange',
+            'totalMembers',
+            'activeMembers',
+            'maleMembers',
+            'femaleMembers',
+            'membersByYear',
+            'totalSessions',
+            'presentCount',
+            'attendanceRate',
+            'totalContributions',
+            'contributionCount',
+            'totalEvents',
+            'totalSeli'
+        );
+
+        if ($request->get('download') === 'pdf') {
+            $pdf = Pdf::loadView('panel.reports.pdf.grand-report', $data);
+            $pdf->setPaper('A4', 'portrait');
+            $filename = 'CASFETA_Grand_Report_' . now()->format('Y-m-d_H-i-s') . '.pdf';
+            return $pdf->download($filename);
         }
 
-        if ($type === 'matumizi' || $type === 'mapato_matumizi' || $type === 'custom') {
-            $expenseData = $this->getExpenseData($dateRange['start'], $dateRange['end']);
-        }
+        return view('panel.reports.grand', $data);
+    }
 
-        $totalIncome = collect($incomeData)->sum('amount');
-        $totalExpense = collect($expenseData)->sum('amount');
-
-        $title = $this->getReportTitle($type, $period);
-
-        return view('panel.reports.print', [
-            'settings' => $settings,
-            'title' => $title,
-            'period_text' => $dateRange['text'],
-            'income_data' => $incomeData,
-            'expense_data' => $expenseData,
-            'total_income' => $totalIncome,
-            'total_expense' => $totalExpense,
-            'start_date' => $dateRange['start']->format('d/m/Y'),
-            'end_date' => $dateRange['end']->format('d/m/Y')
+    /**
+     * Get members report content for AJAX loading
+     */
+    public function membersContent(Request $request)
+    {
+        $period = $request->get('period', 'month');
+        $dateRange = $this->getDateRange($period);
+        
+        // Get members data
+        $totalMembers = Member::count();
+        $activeMembers = Member::where('is_active', true)->count();
+        $maleMembers = Member::where('gender', 'Mme')->count();
+        $femaleMembers = Member::where('gender', 'Mke')->count();
+        
+        $membersByYear = Member::select('year_of_study', DB::raw('count(*) as count'))
+            ->groupBy('year_of_study')
+            ->orderBy('year_of_study')
+            ->get();
+        
+        $membersByJumuiya = Member::with('jumuiya')
+            ->select('jumuiya_id', DB::raw('count(*) as count'))
+            ->groupBy('jumuiya_id')
+            ->get();
+        
+        $recentMembers = Member::with('jumuiya')
+            ->orderBy('created_at', 'desc')
+            ->take(10)
+            ->get();
+        
+        return response()->json([
+            'html' => view('panel.reports.partials.members-content', compact(
+                'dateRange',
+                'totalMembers',
+                'activeMembers',
+                'maleMembers',
+                'femaleMembers',
+                'membersByYear',
+                'membersByJumuiya',
+                'recentMembers'
+            ))->render()
         ]);
     }
 
     /**
-     * Quick export report
+     * Get attendance report content for AJAX loading
      */
-    public function quickExport(Request $request)
+    public function attendanceContent(Request $request)
     {
-        try {
-            $period = $request->input('period', 'monthly');
-            $format = $request->input('format', 'pdf');
-            $type = $request->input('type', 'mapato_matumizi');
-
-            $dateRange = $this->getDateRange($period);
-            $settings = $this->getSettings();
-
-            $incomeData = $this->getIncomeData($dateRange['start'], $dateRange['end']);
-            $expenseData = $this->getExpenseData($dateRange['start'], $dateRange['end']);
-
-            $totalIncome = collect($incomeData)->sum('amount');
-            $totalExpense = collect($expenseData)->sum('amount');
-
-            $title = $this->getReportTitle($type, $period);
-
-            if ($this->shouldReturnJson($request)) {
-                $reportData = [
-                    'settings' => $settings,
-                    'title' => $title,
-                    'period_text' => $dateRange['text'],
-                    'income_data' => $incomeData,
-                    'expense_data' => $expenseData,
-                    'income_by_category' => $this->groupByCategory($incomeData),
-                    'expense_by_category' => $this->groupByCategory($expenseData),
-                    'total_income' => $totalIncome,
-                    'total_expense' => $totalExpense,
-                    'start_date' => $dateRange['start']->format('d/m/Y'),
-                    'end_date' => $dateRange['end']->format('d/m/Y'),
-                    'include_logo' => $request->input('include_logo', true),
-                    'include_header' => $request->input('include_header', true),
-                    'include_summary' => true,
-                    'include_totals' => true,
-                    'group_by_category' => true,
-                    'include_signature' => false,
-                    'include_watermark' => false,
-                ];
-
-                if ($format === 'pdf') {
-                    $stored = $this->storePdf($reportData, $title);
-                } elseif ($format === 'excel') {
-                    $stored = $this->storeExcel($incomeData, $expenseData, $title, $dateRange['text']);
-                } else {
-                    $stored = $this->storeCsv($incomeData, $expenseData, $title, $dateRange['text']);
-                }
-
-                return response()->json([
-                    'success' => true,
-                    'download_url' => $stored['download_url'],
-                    'filename' => $stored['filename'],
-                    'message' => 'Ripoti imetengenezwa kikamilifu!',
-                ]);
-            }
-
-            if ($format === 'pdf') {
-                return $this->generatePdf([
-                    'settings' => $settings,
-                    'title' => $title,
-                    'period_text' => $dateRange['text'],
-                    'income_data' => $incomeData,
-                    'expense_data' => $expenseData,
-                    'income_by_category' => $this->groupByCategory($incomeData),
-                    'expense_by_category' => $this->groupByCategory($expenseData),
-                    'total_income' => $totalIncome,
-                    'total_expense' => $totalExpense,
-                    'start_date' => $dateRange['start']->format('d/m/Y'),
-                    'end_date' => $dateRange['end']->format('d/m/Y'),
-                    'include_logo' => $request->input('include_logo', true),
-                    'include_header' => $request->input('include_header', true),
-                    'include_summary' => true,
-                    'include_totals' => true,
-                    'group_by_category' => true,
-                    'include_signature' => false,
-                    'include_watermark' => false
-                ], $title);
-            } else {
-                // Excel export
-                return $this->generateExcel($incomeData, $expenseData, $title, $dateRange);
-            }
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Hitilafu imetokea: ' . $e->getMessage()
-            ], 500);
-        }
+        $period = $request->get('period', 'month');
+        $dateRange = $this->getDateRange($period);
+        
+        // Get attendance data
+        $totalSessions = Attendance::whereBetween('date', [$dateRange['start'], $dateRange['end']])->count();
+        $attendanceRecords = AttendanceRecord::whereHas('attendance', function($query) use ($dateRange) {
+            $query->whereBetween('date', [$dateRange['start'], $dateRange['end']]);
+        })->get();
+        
+        $presentCount = $attendanceRecords->where('status', 'present')->count();
+        $absentCount = $attendanceRecords->where('status', 'absent')->count();
+        $attendanceRate = $attendanceRecords->count() > 0 ? 
+            round(($presentCount / $attendanceRecords->count()) * 100, 1) : 0;
+        
+        $attendanceBySession = Attendance::with(['records.member'])
+            ->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('meeting_date', 'desc')
+            ->get();
+        
+        return response()->json([
+            'html' => view('panel.reports.partials.attendance-content', compact(
+                'dateRange',
+                'totalSessions',
+                'presentCount',
+                'absentCount',
+                'attendanceRate',
+                'attendanceBySession'
+            ))->render()
+        ]);
     }
 
     /**
-     * Generate full report
+     * Get contributions report content for AJAX loading
      */
-    public function generate(Request $request)
+    public function contributionsContent(Request $request)
     {
-        try {
-            $type = $request->input('type', 'mapato_matumizi');
-            $period = $request->input('period', 'monthly');
-            $format = $request->input('format', 'pdf');
-            $startDate = $request->input('start_date');
-            $endDate = $request->input('end_date');
-
-            $dateRange = $this->getDateRange($period, $startDate, $endDate);
-            $settings = $this->getSettings();
-
-            $incomeData = [];
-            $expenseData = [];
-
-            if ($type === 'mapato' || $type === 'mapato_matumizi' || $type === 'custom') {
-                $incomeData = $this->getIncomeData($dateRange['start'], $dateRange['end']);
-            }
-
-            if ($type === 'matumizi' || $type === 'mapato_matumizi' || $type === 'custom') {
-                $expenseData = $this->getExpenseData($dateRange['start'], $dateRange['end']);
-            }
-
-            $totalIncome = collect($incomeData)->sum('amount');
-            $totalExpense = collect($expenseData)->sum('amount');
-
-            $title = $this->getReportTitle($type, $period);
-
-            if ($this->shouldReturnJson($request)) {
-                $reportData = [
-                    'settings' => $settings,
-                    'title' => $title,
-                    'period_text' => $dateRange['text'],
-                    'income_data' => $incomeData,
-                    'expense_data' => $expenseData,
-                    'income_by_category' => $this->groupByCategory($incomeData),
-                    'expense_by_category' => $this->groupByCategory($expenseData),
-                    'total_income' => $totalIncome,
-                    'total_expense' => $totalExpense,
-                    'start_date' => $dateRange['start']->format('d/m/Y'),
-                    'end_date' => $dateRange['end']->format('d/m/Y'),
-                    'include_logo' => $request->input('include_logo', true),
-                    'include_header' => $request->input('include_header', true),
-                    'include_summary' => $request->input('include_summary', true),
-                    'include_totals' => $request->input('include_totals', true),
-                    'group_by_category' => $request->input('group_by_category', true),
-                    'include_signature' => $request->input('include_signature', false),
-                    'include_watermark' => $request->input('include_watermark', false),
-                ];
-
-                if ($format === 'pdf') {
-                    $stored = $this->storePdf($reportData, $title);
-                } elseif ($format === 'excel') {
-                    $stored = $this->storeExcel($incomeData, $expenseData, $title, $dateRange['text']);
-                } else {
-                    $stored = $this->storeCsv($incomeData, $expenseData, $title, $dateRange['text']);
-                }
-
-                return response()->json([
-                    'success' => true,
-                    'download_url' => $stored['download_url'],
-                    'filename' => $stored['filename'],
-                    'message' => 'Ripoti imetengenezwa kikamilifu!',
-                ]);
-            }
-
-            if ($format === 'pdf') {
-                return $this->generatePdf([
-                    'settings' => $settings,
-                    'title' => $title,
-                    'period_text' => $dateRange['text'],
-                    'income_data' => $incomeData,
-                    'expense_data' => $expenseData,
-                    'income_by_category' => $this->groupByCategory($incomeData),
-                    'expense_by_category' => $this->groupByCategory($expenseData),
-                    'total_income' => $totalIncome,
-                    'total_expense' => $totalExpense,
-                    'start_date' => $dateRange['start']->format('d/m/Y'),
-                    'end_date' => $dateRange['end']->format('d/m/Y'),
-                    'include_logo' => $request->input('include_logo', true),
-                    'include_header' => $request->input('include_header', true),
-                    'include_summary' => $request->input('include_summary', true),
-                    'include_totals' => $request->input('include_totals', true),
-                    'group_by_category' => $request->input('group_by_category', true),
-                    'include_signature' => $request->input('include_signature', false),
-                    'include_watermark' => $request->input('include_watermark', false)
-                ], $title);
-            } elseif ($format === 'excel') {
-                return $this->generateExcel($incomeData, $expenseData, $title, $dateRange);
-            } else {
-                return $this->generateCsv($incomeData, $expenseData, $title, $dateRange);
-            }
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Hitilafu imetokea: ' . $e->getMessage()
-            ], 500);
-        }
+        $period = $request->get('period', 'month');
+        $dateRange = $this->getDateRange($period);
+        
+        // Get contributions data
+        $totalContributions = Contribution::whereBetween('date', [$dateRange['start'], $dateRange['end']])
+            ->sum('amount');
+        $contributionCount = Contribution::whereBetween('date', [$dateRange['start'], $dateRange['end']])
+            ->count();
+        
+        $contributionsByType = Contribution::select('type', DB::raw('SUM(amount) as total'), DB::raw('COUNT(*) as count'))
+            ->whereBetween('date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('type')
+            ->get();
+        
+        $contributionsByMonth = Contribution::select(
+                DB::raw('DATE_FORMAT(date, "%Y-%m") as month'),
+                DB::raw('SUM(amount) as total'),
+                DB::raw('COUNT(*) as count')
+            )
+            ->whereBetween('date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('month')
+            ->orderBy('month')
+            ->get();
+        
+        $recentContributions = Contribution::with('member')
+            ->whereBetween('date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('date', 'desc')
+            ->take(10)
+            ->get();
+        
+        return response()->json([
+            'html' => view('panel.reports.partials.contributions-content', compact(
+                'dateRange',
+                'totalContributions',
+                'contributionCount',
+                'contributionsByType',
+                'contributionsByMonth',
+                'recentContributions'
+            ))->render()
+        ]);
     }
 
     /**
-     * Generate PDF report
+     * Generate Service Report (Taarifa ya Ibada)
+     * Printable report matching the CASFETA form
      */
-    private function generatePdf($data, $title)
+    public function serviceReport($id)
     {
-        $pdf = Pdf::loadView('panel.reports.pdf.financial-report', $data);
+        $attendance = Attendance::with(['records.member', 'creator'])->findOrFail($id);
+
+        return view('panel.reports.service-report', compact('attendance'));
+    }
+
+    /**
+     * Download Service Report as PDF (Taarifa ya Ibada)
+     */
+    public function serviceReportPDF($id)
+    {
+        $attendance = Attendance::with(['records.member', 'creator'])->findOrFail($id);
+
+        $pdf = Pdf::loadView('panel.reports.service-report-pdf', compact('attendance'));
         $pdf->setPaper('A4', 'portrait');
 
-        $filename = str_replace(' ', '_', $title) . '_' . date('Y-m-d_H-i-s') . '.pdf';
+        $filename = 'Taarifa-ya-Ibada-' . $attendance->meeting_date->format('Y-m-d') . '.pdf';
 
         return $pdf->download($filename);
     }
 
     /**
-     * Generate Excel report
+     * Generate Weekly Attendance Sheet
+     * Printable sheet for marking attendance throughout the week
      */
-    private function generateExcel($incomeData, $expenseData, $title, $dateRange)
+    public function weeklyAttendanceSheet(Request $request)
     {
-        $filename = Str::slug($title, '_') . '_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+        $week = $request->get('week', Carbon::now()->weekOfYear);
+        $year = $request->get('year', Carbon::now()->year);
+        $semester = $request->get('semester', 'I');
 
-        return Excel::download(
-            new FinancialReportExport($incomeData, $expenseData, $title, $dateRange['text']),
-            $filename
-        );
-    }
+        // Calculate week start and end dates
+        $startDate = Carbon::now()->setISODate($year, $week)->startOfWeek();
+        $endDate = Carbon::now()->setISODate($year, $week)->endOfWeek();
 
-    /**
-     * Generate CSV report
-     */
-    private function generateCsv($incomeData, $expenseData, $title, $dateRange)
-    {
-        $filename = Str::slug($title, '_') . '_' . now()->format('Y-m-d_H-i-s') . '.csv';
+        // Get members grouped by Seli
+        $membersBySeli = Jumuiya::with(['members' => function($query) {
+            $query->active()->orderBy('first_name');
+        }])
+        ->whereHas('members', function($query) {
+            $query->active();
+        })
+        ->orderBy('name')
+        ->get();
 
-        $headers = [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-        ];
+        // Get attendance records for the week
+        $weeklyAttendance = [];
+        $attendances = Attendance::with('records')
+            ->whereBetween('meeting_date', [$startDate, $endDate])
+            ->get();
 
-        $callback = function () use ($incomeData, $expenseData, $title, $dateRange) {
-            $file = fopen('php://output', 'w');
-
-            // Add BOM for UTF-8
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-
-            fputcsv($file, [$title]);
-            fputcsv($file, ['Kipindi', $dateRange['text']]);
-            fputcsv($file, ['Imetengenezwa', now()->format('d/m/Y H:i')]);
-            fputcsv($file, []);
-
-            if (!empty($incomeData)) {
-                fputcsv($file, ['MAPATO']);
-                fputcsv($file, ['Tarehe', 'Kategoria', 'Maelezo', 'Mchangiaji', 'Kiasi (TZS)']);
-                foreach ($incomeData as $item) {
-                    fputcsv($file, [
-                        Carbon::parse($item['date'])->format('d/m/Y'),
-                        $item['category'] ?? '-',
-                        $item['description'] ?? '-',
-                        $item['contributor'] ?? '-',
-                        $item['amount'] ?? 0,
-                    ]);
+        foreach ($attendances as $attendance) {
+            $dayOfWeek = strtolower($attendance->meeting_date->format('l'));
+            foreach ($attendance->records->where('status', 'present') as $record) {
+                if (!isset($weeklyAttendance[$record->member_id])) {
+                    $weeklyAttendance[$record->member_id] = [];
                 }
-                fputcsv($file, ['', '', '', 'JUMLA YA MAPATO', collect($incomeData)->sum('amount')]);
-                fputcsv($file, []);
+                $weeklyAttendance[$record->member_id][$dayOfWeek] = true;
             }
+        }
 
-            if (!empty($expenseData)) {
-                fputcsv($file, ['MATUMIZI']);
-                fputcsv($file, ['Tarehe', 'Kategoria', 'Maelezo', 'Kiasi (TZS)']);
-                foreach ($expenseData as $item) {
-                    fputcsv($file, [
-                        Carbon::parse($item['date'])->format('d/m/Y'),
-                        $item['category'] ?? '-',
-                        $item['description'] ?? '-',
-                        $item['amount'] ?? 0,
-                    ]);
-                }
-                fputcsv($file, ['', '', 'JUMLA YA MATUMIZI', collect($expenseData)->sum('amount')]);
-            }
-
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return view('panel.reports.weekly-attendance-sheet', compact(
+            'membersBySeli',
+            'weeklyAttendance',
+            'week',
+            'year',
+            'semester',
+            'startDate',
+            'endDate'
+        ));
     }
 
     /**
-     * Get report title based on type and period
+     * Get events report content for AJAX loading
      */
-    private function getReportTitle($type, $period)
+    public function eventsContent(Request $request)
     {
-        $types = [
-            'mapato' => 'Ripoti ya Mapato',
-            'matumizi' => 'Ripoti ya Matumizi',
-            'mapato_matumizi' => 'Ripoti ya Mapato na Matumizi',
-            'kiwanja' => 'Ripoti ya Kiwanja na Ahadi',
-            'custom' => 'Ripoti ya Fedha'
-        ];
-
-        $periods = [
-            'weekly' => 'ya Wiki',
-            'monthly' => 'ya Mwezi',
-            'yearly' => 'ya Mwaka',
-            'custom' => ''
-        ];
-
-        $typeTitle = $types[$type] ?? 'Ripoti ya Fedha';
-        $periodTitle = $periods[$period] ?? '';
-
-        return trim($typeTitle . ' ' . $periodTitle);
+        $period = $request->get('period', 'month');
+        $dateRange = $this->getDateRange($period);
+        
+        // Get events data
+        $totalEvents = Event::whereBetween('date', [$dateRange['start'], $dateRange['end']])->count();
+        
+        $eventsByType = Event::select('type', DB::raw('COUNT(*) as count'))
+            ->whereBetween('date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('type')
+            ->get();
+        
+        $upcomingEvents = Event::where('date', '>=', now())
+            ->whereBetween('date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('date')
+            ->take(5)
+            ->get();
+        
+        $pastEvents = Event::with('attendances')
+            ->where('date', '<', now())
+            ->whereBetween('date', [$dateRange['start'], $dateRange['end']])
+            ->orderBy('date', 'desc')
+            ->take(10)
+            ->get();
+        
+        return response()->json([
+            'html' => view('panel.reports.partials.events-content', compact(
+                'dateRange',
+                'totalEvents',
+                'eventsByType',
+                'upcomingEvents',
+                'pastEvents'
+            ))->render()
+        ]);
     }
 
     /**
-     * Financial report view
+     * Download Members Report PDF
      */
-    public function financial()
+    public function membersPDF(Request $request)
     {
-        return redirect()->route('export.excel');
+        $period = $request->get('period', 'year');
+        $dateRange = $this->getDateRange($period, $request->get('start_date'), $request->get('end_date'));
+
+        $totalMembers = Member::count();
+        $activeMembers = Member::where('is_active', true)->count();
+        $maleMembers = Member::where('gender', 'Mme')->count();
+        $femaleMembers = Member::where('gender', 'Mke')->count();
+        $newMembers = Member::whereBetween('created_at', [$dateRange['start'], $dateRange['end']])->count();
+
+        $membersByYear = Member::select('year_of_study', DB::raw('count(*) as count'))
+            ->whereNotNull('year_of_study')
+            ->groupBy('year_of_study')
+            ->orderBy('year_of_study')
+            ->get();
+
+        $membersByCourse = Member::select('course_program', DB::raw('count(*) as count'))
+            ->whereNotNull('course_program')
+            ->groupBy('course_program')
+            ->orderByDesc('count')
+            ->limit(10)
+            ->get();
+
+        $membersBySeli = Jumuiya::withCount('members')
+            ->orderByDesc('members_count')
+            ->get();
+
+        $pdf = Pdf::loadView('panel.reports.pdf.members-report', compact(
+            'totalMembers', 'activeMembers', 'maleMembers', 'femaleMembers',
+            'newMembers', 'membersByYear', 'membersByCourse', 'membersBySeli', 'dateRange'
+        ));
+        $pdf->setPaper('A4', 'portrait');
+
+        return $pdf->download('Ripoti-ya-Wanafunzi-' . now()->format('Y-m-d') . '.pdf');
     }
 
     /**
-     * Members report
+     * Download Attendance Report PDF
      */
-    public function members()
+    public function attendanceReportPDF(Request $request)
     {
-        return redirect()->route('export.excel');
+        $period = $request->get('period', 'month');
+        $dateRange = $this->getDateRange($period, $request->get('start_date'), $request->get('end_date'));
+
+        $attendanceSessions = Attendance::whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->orderByDesc('meeting_date')
+            ->get();
+
+        $totalSessions = $attendanceSessions->count();
+
+        $presentCount = AttendanceRecord::whereHas('attendance', function($q) use ($dateRange) {
+            $q->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->where('status', 'present')->count();
+
+        $absentCount = AttendanceRecord::whereHas('attendance', function($q) use ($dateRange) {
+            $q->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->where('status', 'absent')->count();
+
+        $excusedCount = AttendanceRecord::whereHas('attendance', function($q) use ($dateRange) {
+            $q->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+        })->where('status', 'excused')->count();
+
+        $totalRecords = $presentCount + $absentCount + $excusedCount;
+        $attendanceRate = $totalRecords > 0 ? round(($presentCount / $totalRecords) * 100, 1) : 0;
+
+        $attendanceByType = Attendance::select('meeting_type', DB::raw('count(*) as sessions'))
+            ->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('meeting_type')
+            ->get();
+
+        $attendanceBySeli = Jumuiya::with(['members' => function($query) use ($dateRange) {
+            $query->withCount(['attendanceRecords as present_count' => function($q) use ($dateRange) {
+                $q->where('status', 'present')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->withCount(['attendanceRecords as absent_count' => function($q) use ($dateRange) {
+                $q->where('status', 'absent')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }])
+            ->withCount(['attendanceRecords as excused_count' => function($q) use ($dateRange) {
+                $q->where('status', 'excused')
+                  ->whereHas('attendance', function($sq) use ($dateRange) {
+                      $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+                  });
+            }]);
+        }])
+        ->withCount('members')
+        ->get()
+        ->map(function($jumuiya) use ($totalSessions) {
+            $jumuiya->total_present = $jumuiya->members->sum('present_count');
+            $jumuiya->total_absent = $jumuiya->members->sum('absent_count');
+            $jumuiya->total_excused = $jumuiya->members->sum('excused_count');
+            $jumuiya->attendance_rate = ($totalSessions > 0 && $jumuiya->members_count > 0)
+                ? round(($jumuiya->total_present / ($jumuiya->members_count * $totalSessions)) * 100, 1)
+                : 0;
+            return $jumuiya;
+        });
+
+        $topAttendees = Member::withCount(['attendanceRecords as present_count' => function($q) use ($dateRange) {
+            $q->where('status', 'present')
+              ->whereHas('attendance', function($sq) use ($dateRange) {
+                  $sq->whereBetween('meeting_date', [$dateRange['start'], $dateRange['end']]);
+              });
+        }])
+            ->orderByDesc('present_count')
+            ->limit(10)
+            ->get();
+
+        $pdf = Pdf::loadView('panel.reports.pdf.attendance-report', compact(
+            'totalSessions', 'presentCount', 'absentCount', 'excusedCount',
+            'attendanceRate', 'attendanceByType', 'attendanceBySeli',
+            'topAttendees', 'attendanceSessions', 'dateRange'
+        ));
+        $pdf->setPaper('A4', 'portrait');
+
+        return $pdf->download('Ripoti-ya-Mahudhurio-' . now()->format('Y-m-d') . '.pdf');
     }
 
     /**
-     * Offerings report
+     * Download Contributions Report PDF
      */
-    public function offerings()
+    public function contributionsPDF(Request $request)
     {
-        return redirect()->route('export.excel');
+        $period = $request->get('period', 'month');
+        $dateRange = $this->getDateRange($period, $request->get('start_date'), $request->get('end_date'));
+
+        $totalContributions = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->sum('amount');
+
+        $contributionCount = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->count();
+
+        $averageContribution = $contributionCount > 0 ? round($totalContributions / $contributionCount) : 0;
+
+        $uniqueContributors = Contribution::whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->distinct('member_id')
+            ->count('member_id');
+
+        $contributionTrend = Contribution::select(
+            DB::raw('MONTH(contribution_date) as month'),
+            DB::raw('YEAR(contribution_date) as year'),
+            DB::raw('SUM(amount) as total'),
+            DB::raw('COUNT(*) as count')
+        )
+            ->where('contribution_date', '>=', Carbon::now()->subMonths(12))
+            ->groupBy('year', 'month')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
+
+        $contributionsByType = Contribution::select('description', DB::raw('SUM(amount) as total'))
+            ->whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']])
+            ->groupBy('description')
+            ->orderByDesc('total')
+            ->limit(10)
+            ->get();
+
+        $topContributors = Member::withSum(['contributions as total_contribution' => function($q) use ($dateRange) {
+            $q->whereBetween('contribution_date', [$dateRange['start'], $dateRange['end']]);
+        }], 'amount')
+            ->having('total_contribution', '>', 0)
+            ->orderByDesc('total_contribution')
+            ->limit(10)
+            ->get();
+
+        $pdf = Pdf::loadView('panel.reports.pdf.contributions-report', compact(
+            'totalContributions', 'contributionCount', 'averageContribution',
+            'uniqueContributors', 'contributionTrend', 'contributionsByType',
+            'topContributors', 'dateRange'
+        ));
+        $pdf->setPaper('A4', 'portrait');
+
+        return $pdf->download('Ripoti-ya-Michango-' . now()->format('Y-m-d') . '.pdf');
     }
 
     /**
-     * Events report
+     * Download Events Report PDF
      */
-    public function events()
+    public function eventsPDF(Request $request)
     {
-        return redirect()->route('export.excel');
-    }
+        $period = $request->get('period', 'year');
+        $dateRange = $this->getDateRange($period, $request->get('start_date'), $request->get('end_date'));
 
-    /**
-     * Requests report
-     */
-    public function requests()
-    {
-        return redirect()->route('export.excel');
-    }
+        $totalEvents = Event::whereBetween('event_date', [$dateRange['start'], $dateRange['end']])->count();
+        $activeEvents = Event::where('is_active', true)
+            ->whereBetween('event_date', [$dateRange['start'], $dateRange['end']])->count();
+        $upcomingEvents = Event::where('event_date', '>', Carbon::now())->count();
+        $pastEvents = Event::where('event_date', '<', Carbon::now())
+            ->whereBetween('event_date', [$dateRange['start'], $dateRange['end']])->count();
 
-    /**
-     * Export financial report
-     */
-    public function exportFinancial()
-    {
-        return redirect()->route('export.excel');
-    }
+        $events = Event::whereBetween('event_date', [$dateRange['start'], $dateRange['end']])
+            ->orderByDesc('event_date')
+            ->get();
 
-    /**
-     * Export members report
-     */
-    public function exportMembers()
-    {
-        return redirect()->route('export.excel');
-    }
+        $pdf = Pdf::loadView('panel.reports.pdf.events-report', compact(
+            'totalEvents', 'activeEvents', 'upcomingEvents', 'pastEvents',
+            'events', 'dateRange'
+        ));
+        $pdf->setPaper('A4', 'portrait');
 
-    /**
-     * Export offerings report
-     */
-    public function exportOfferings()
-    {
-        return redirect()->route('export.excel');
+        return $pdf->download('Ripoti-ya-Matukio-' . now()->format('Y-m-d') . '.pdf');
     }
 }

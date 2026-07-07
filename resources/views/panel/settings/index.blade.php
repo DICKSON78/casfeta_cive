@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mipangilio - Mfumo wa Kanisa')
+@section('title', 'Mipangilio - CASFETA Fellowship')
 @section('page-title', 'Mipangilio')
 @section('page-subtitle', 'Simamia mipangilio ya mfumo')
 
@@ -82,7 +82,7 @@
             <nav class="flex -mb-px overflow-x-auto">
                 @if(!Auth::user()->isMwanachama())
                 <button onclick="switchTab('church')" id="tab-church" class="tab-btn py-4 px-6 text-sm font-medium border-b-2 border-primary-500 text-primary-600 bg-white whitespace-nowrap transition-all duration-200">
-                    <i class="fas fa-church mr-2"></i>Kanisa
+                    <i class="fas fa-hands-praying mr-2"></i>Fellowship
                 </button>
                 <button onclick="switchTab('profile')" id="tab-profile" class="tab-btn py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-100 whitespace-nowrap transition-all duration-200">
                     <i class="fas fa-user mr-2"></i>Wasifu
@@ -95,75 +95,58 @@
                 <button onclick="switchTab('password')" id="tab-password" class="tab-btn py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-100 whitespace-nowrap transition-all duration-200">
                     <i class="fas fa-key mr-2"></i>Nywila
                 </button>
-                @if(Auth::user()->isMchungaji())
-                <button onclick="switchTab('jumuiya')" id="tab-jumuiya" class="tab-btn py-4 px-6 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-100 whitespace-nowrap transition-all duration-200">
-                    <i class="fas fa-users-cog mr-2"></i>Jumuiya
-                </button>
-                @endif
             </nav>
         </div>
 
-        <!-- Church Settings Tab (hidden for members) -->
+        <!-- Fellowship Settings Tab (hidden for members) -->
         @if(!Auth::user()->isMwanachama())
         <div id="content-church" class="tab-content p-6">
-            <h3 class="text-lg font-semibold text-gray-700 mb-4">Taarifa za Kanisa</h3>
-            <form action="{{ route('settings.church.update') }}" method="POST">
+            <h3 class="text-lg font-semibold text-gray-700 mb-4">Taarifa za Fellowship</h3>
+            <form action="{{ route('settings.fellowship.update') }}" method="POST">
                 @csrf
                 @method('PUT')
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Jina la Kanisa *</label>
-                        <input type="text" name="church_name" value="{{ old('church_name', \App\Models\Setting::get('church_name', 'KANISA LA KIINJILI LA KILUTHERI TANZANIA')) }}" required
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Jina la Fellowship *</label>
+                        <input type="text" name="fellowship_name" value="{{ old('fellowship_name', \App\Models\Setting::get('fellowship_name', 'CASFETA Fellowship')) }}" required
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Dayosisi</label>
-                        <input type="text" name="diocese" value="{{ old('diocese', \App\Models\Setting::get('diocese', 'DAYOSISI YA MASHARIKI NA PWANI')) }}"
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Chuo Kikuu</label>
+                        <input type="text" name="university" value="{{ old('university', \App\Models\Setting::get('university')) }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Jimbo</label>
-                        <input type="text" name="district" value="{{ old('district', \App\Models\Setting::get('district', 'JIMBO LA MAGHARIBI')) }}"
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Patron</label>
+                        <input type="text" name="patron" value="{{ old('patron', \App\Models\Setting::get('patron')) }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Usharika</label>
-                        <input type="text" name="parish" value="{{ old('parish', \App\Models\Setting::get('parish', 'USHARIKA WA MAKABE')) }}"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Mtaa</label>
-                        <input type="text" name="mtaa" value="{{ old('mtaa', \App\Models\Setting::get('mtaa', 'MTAA WA AGAPE')) }}"
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Mwenyekiti</label>
+                        <input type="text" name="chairman" value="{{ old('chairman', \App\Models\Setting::get('chairman')) }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Simu</label>
-                        <input type="text" name="church_phone" value="{{ old('church_phone', \App\Models\Setting::get('church_phone')) }}"
+                        <input type="text" name="fellowship_phone" value="{{ old('fellowship_phone', \App\Models\Setting::get('fellowship_phone')) }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
                     </div>
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Barua Pepe</label>
-                        <input type="email" name="church_email" value="{{ old('church_email', \App\Models\Setting::get('church_email')) }}"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-2">Tovuti</label>
-                        <input type="url" name="church_website" value="{{ old('church_website', \App\Models\Setting::get('church_website')) }}"
+                        <input type="email" name="fellowship_email" value="{{ old('fellowship_email', \App\Models\Setting::get('fellowship_email')) }}"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">
                     </div>
                 </div>
 
                 <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Anwani</label>
-                    <textarea name="church_address" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">{{ old('church_address', \App\Models\Setting::get('church_address')) }}</textarea>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Maelezo ya Fellowship</label>
+                    <textarea name="fellowship_description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-primary-500 focus:border-primary-500">{{ old('fellowship_description', \App\Models\Setting::get('fellowship_description')) }}</textarea>
                 </div>
 
                 <button type="submit" class="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-lg">
@@ -275,241 +258,13 @@
             </form>
         </div>
 
-        <!-- Jumuiya Settings Tab (Admin Only) -->
-        @if(Auth::user()->isMchungaji())
-        <div id="content-jumuiya" class="tab-content p-6 hidden">
-            <!-- Header Section -->
-            <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-                <div>
-                    <h3 class="text-xl font-bold text-gray-900 flex items-center">
-                        <i class="fas fa-users-cog bg-primary-100 p-4 rounded-xl text-primary-500 mr-2"></i>
-                        Usimamizi wa Jumuiya
-                    </h3>
-                    <p class="text-gray-600 mt-1">Ongeza, hariri au futa jumuiya za kanisa</p>
-                </div>
-                <button onclick="openCreateJumuiyaModal()" class="text-white px-5 py-2.5 rounded-xl transition-all duration-200 flex items-center gap-2 shadow-md hover:shadow-lg bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800">
-                    <i class="fas fa-plus"></i>
-                    <span class="font-medium">Ongeza Jumuiya</span>
-                </button>
-            </div>
-
-            <!-- Stats Cards -->
-            @php
-                $totalJumuiyas = count($jumuiyas ?? []);
-                $activeJumuiyas = collect($jumuiyas ?? [])->where('is_active', true)->count();
-                $totalMembersInJumuiyas = collect($jumuiyas ?? [])->sum(function($j) { return $j->members()->count(); });
-                $jumuiyasWithLeaders = collect($jumuiyas ?? [])->whereNotNull('leader_id')->count();
-            @endphp
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm text-gray-600 mb-1">Jumla ya Jumuiya</p>
-                            <p class="text-2xl font-bold text-gray-900">{{ $totalJumuiyas }}</p>
-                        </div>
-                        <div class="h-12 w-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-layer-group text-xl text-blue-600"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm text-gray-600 mb-1">Jumuiya Hai</p>
-                            <p class="text-2xl font-bold text-green-600">{{ $activeJumuiyas }}</p>
-                        </div>
-                        <div class="h-12 w-12 bg-green-100 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-check-circle text-xl text-green-600"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm text-gray-600 mb-1">Wanachama Wote</p>
-                            <p class="text-2xl font-bold text-gray-900">{{ $totalMembersInJumuiyas }}</p>
-                        </div>
-                        <div class="h-12 w-12 bg-primary-100 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-users text-xl text-primary-600"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-4 hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-sm text-gray-600 mb-1">Zina Viongozi</p>
-                            <p class="text-2xl font-bold text-gray-900">{{ $jumuiyasWithLeaders }}</p>
-                        </div>
-                        <div class="h-12 w-12 bg-yellow-100 rounded-xl flex items-center justify-center">
-                            <i class="fas fa-user-tie text-xl text-yellow-600"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Jumuiya Table -->
-            <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                <!-- Table Header -->
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 border-b border-gray-200 bg-gray-50">
-                    <div>
-                        <h4 class="text-lg font-semibold text-gray-900 flex items-center">
-                            <i class="fas fa-list text-primary-500 mr-2"></i> Orodha ya Jumuiya
-                            <span class="ml-3 text-sm text-gray-600 bg-gray-200 px-3 py-1 rounded-full">
-                                {{ $totalJumuiyas }} jumuiya
-                            </span>
-                        </h4>
-                    </div>
-                    <div class="mt-2 sm:mt-0">
-                        <div class="flex items-center gap-2 text-sm text-gray-600">
-                            <i class="fas fa-info-circle text-primary-500"></i>
-                            <span>Bofya vitendo kuangalia au kuhariri</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Table -->
-                <div class="overflow-x-auto">
-                    <table class="w-full" id="jumuiyaTable">
-                        <thead>
-                            <tr class="bg-primary-600 text-white text-sm">
-                                <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
-                                    <div class="flex items-center">
-                                        <i class="fas fa-users mr-2"></i>
-                                        Jina la Jumuiya
-                                    </div>
-                                </th>
-                                <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
-                                    <div class="flex items-center">
-                                        <i class="fas fa-user-tie mr-2"></i>
-                                        Kiongozi
-                                    </div>
-                                </th>
-                                <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
-                                    <div class="flex items-center">
-                                        <i class="fas fa-user-friends mr-2"></i>
-                                        Wanachama
-                                    </div>
-                                </th>
-                                <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
-                                    <div class="flex items-center">
-                                        <i class="fas fa-circle mr-2"></i>
-                                        Hali
-                                    </div>
-                                </th>
-                                <th class="py-4 px-6 text-left font-semibold uppercase tracking-wider">
-                                    <div class="flex items-center">
-                                        <i class="fas fa-cogs mr-2"></i>
-                                        Vitendo
-                                    </div>
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-gray-100" id="jumuiyaTableBody">
-                            @forelse($jumuiyas ?? [] as $jumuiya)
-                            <tr class="bg-white hover:bg-gray-50 transition-all duration-200" id="jumuiya-row-{{ $jumuiya->id }}">
-                                <!-- Jumuiya Name -->
-                                <td class="py-4 px-6">
-                                    <div class="flex items-center">
-                                        <div class="h-10 w-10 bg-primary-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                                            <i class="fas fa-users text-primary-600"></i>
-                                        </div>
-                                        <div>
-                                            <div class="font-medium text-gray-900">{{ $jumuiya->name }}</div>
-                                            <div class="text-sm text-gray-500 flex items-center">
-                                                <i class="fas fa-map-marker-alt mr-1 text-gray-400"></i>
-                                                {{ $jumuiya->location ?? 'Hakuna eneo' }}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-
-                                <!-- Leader -->
-                                <td class="py-4 px-6">
-                                    @if($jumuiya->leader)
-                                        <div class="text-sm text-gray-900 font-medium">{{ $jumuiya->leader->full_name }}</div>
-                                        <div class="text-xs text-gray-500 flex items-center">
-                                            <i class="fas fa-phone mr-1"></i>
-                                            {{ $jumuiya->leader_phone ?? '-' }}
-                                        </div>
-                                    @else
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                            <i class="fas fa-exclamation-triangle mr-1"></i> Hakuna Kiongozi
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <!-- Members Count -->
-                                <td class="py-4 px-6">
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                                        <i class="fas fa-users mr-1"></i>
-                                        {{ $jumuiya->members_count ?? $jumuiya->members()->count() }}
-                                    </span>
-                                </td>
-
-                                <!-- Status -->
-                                <td class="py-4 px-6">
-                                    @if($jumuiya->is_active)
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                            <i class="fas fa-check-circle mr-1"></i> Hai
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                            <i class="fas fa-times-circle mr-1"></i> Si Hai
-                                        </span>
-                                    @endif
-                                </td>
-
-                                <!-- Actions -->
-                                <td class="py-4 px-6">
-                                    <div class="flex items-center space-x-2">
-                                        <button onclick="openShowJumuiyaModal({{ $jumuiya->id }})"
-                                           class="h-8 w-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center hover:bg-blue-200 transition-all duration-200"
-                                           title="Angalia Maelezo">
-                                            <i class="fas fa-eye text-sm"></i>
-                                        </button>
-                                        <button onclick="openEditJumuiyaModal({{ $jumuiya->id }})"
-                                           class="h-8 w-8 bg-primary-100 text-primary-600 rounded-lg flex items-center justify-center hover:bg-primary-200 transition-all duration-200"
-                                           title="Hariri">
-                                            <i class="fas fa-pencil-alt text-sm"></i>
-                                        </button>
-                                        <button onclick="confirmDeleteJumuiya({{ $jumuiya->id }}, '{{ $jumuiya->name }}', {{ $jumuiya->members()->count() }})"
-                                                class="h-8 w-8 bg-red-100 text-red-600 rounded-lg flex items-center justify-center hover:bg-red-200 transition-all duration-200"
-                                                title="Futa">
-                                            <i class="fas fa-trash text-sm"></i>
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr id="empty-jumuiya-row">
-                                <td colspan="5" class="py-12 px-6 text-center">
-                                    <div class="mx-auto w-16 h-16 mb-4 rounded-full bg-gray-100 flex items-center justify-center">
-                                        <i class="fas fa-users-slash text-gray-400 text-2xl"></i>
-                                    </div>
-                                    <h3 class="text-lg font-medium text-gray-900 mb-2">Hakuna jumuiya zilizosajiliwa</h3>
-                                    <p class="text-gray-500 mb-6">Anza kwa kuongeza jumuiya ya kwanza</p>
-                                    <button onclick="openCreateJumuiyaModal()" class="inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-all duration-200">
-                                        <i class="fas fa-plus mr-2"></i> Ongeza Jumuiya Mpya
-                                    </button>
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-        @endif
     </div>
 </div>
 @endsection
 
 @section('modals')
-@if(Auth::user()->isMchungaji())
-<!-- Create Jumuiya Modal -->
+@if(false && Auth::user()->isMwenyekiti())
+{{-- Jumuiya modals removed - now managed via standalone Seli pages --}}
 <div id="createJumuiyaModal" class="fixed inset-0 bg-black/50 flex items-center justify-center p-4 hidden z-[9999]">
     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg transform transition-all duration-300 scale-95" id="createJumuiyaModalContent">
         <div class="p-6 border-b border-gray-200">
@@ -808,7 +563,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
-@if(Auth::user()->isMchungaji())
+@if(Auth::user()->isMwenyekiti())
 // Create Jumuiya Modal Functions
 function openCreateJumuiyaModal() {
     const modal = document.getElementById('createJumuiyaModal');

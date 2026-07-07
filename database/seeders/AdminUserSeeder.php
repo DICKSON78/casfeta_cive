@@ -10,67 +10,68 @@ use Illuminate\Support\Facades\Hash;
 class AdminUserSeeder extends Seeder
 {
     /**
-     * Run the database seeds.
-     * Creates users with member number format (KKKT-AGAPE-YYYY-NNNN) as email
+     * CASFETA Student Fellowship Users
+     * Creates users with member number format (CASFETA-YYYY-NNNN) as email
+     * Password is lastname in lowercase
      */
     public function run(): void
     {
         // Get roles
-        $mchungajiRole = Role::where('slug', 'mchungaji')->first();
-        $mhasibuRole = Role::where('slug', 'mhasibu')->first();
-        $mwanachamaRole = Role::where('slug', 'mwanachama')->first();
+        $mwenyekitiRole = Role::where('slug', 'mchungaji')->first();
+        $katibuRole = Role::where('slug', 'mhasibu')->first();
+        $mwanafunziRole = Role::where('slug', 'mwanachama')->first();
 
-        if (!$mchungajiRole) {
-            $this->command->error('Mchungaji role not found! Please run RoleSeeder first.');
+        if (!$mwenyekitiRole) {
+            $this->command->error('Mwenyekiti role not found! Please run RoleSeeder first.');
             return;
         }
 
         $year = date('Y');
 
-        // Create Mchungaji (Pastor/Admin) user
-        // Member Number: KKKT-AGAPE-2025-0001
-        // Password: mwakasege (last name lowercase)
+        // Create Mwenyekiti (Chairperson) user
+        // Member Number: CASFETA-2026-0001
+        // Password: mosamba (last name lowercase)
         $adminUser = User::updateOrCreate(
-            ['email' => 'KKKT-AGAPE-' . $year . '-0001@kkkt-agape.org'],
+            ['email' => 'CASFETA-2026-0001@casfeta.org'],
             [
-                'name' => 'Mchungaji Joseph Mwakasege',
-                'email' => 'KKKT-AGAPE-' . $year . '-0001@kkkt-agape.org',
-                'password' => Hash::make('mwakasege'),
-                'role_id' => $mchungajiRole->id,
+                'name' => 'Daniel Didas Mosamba',
+                'email' => 'CASFETA-2026-0001@casfeta.org',
+                'password' => Hash::make('mosamba'),
+                'role_id' => $mwenyekitiRole->id,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]
         );
 
         $this->command->info('');
-        $this->command->info('Pastor/Admin user created:');
-        $this->command->info('   Namba ya Kadi: KKKT-AGAPE-' . $year . '-0001');
-        $this->command->info('   Nenosiri: mwakasege');
+        $this->command->info('Mwenyekiti (Chairperson) created:');
+        $this->command->info('   Namba ya Uanachama: CASFETA-2026-0001');
+        $this->command->info('   Nenosiri: mosamba');
 
-        // Create Mhasibu (Accountant) user
-        // Member Number: KKKT-AGAPE-2025-0002
+        // Create Katibu (Secretary) user
+        // Member Number: CASFETA-2026-0002
         // Password: kimaro (last name lowercase)
-        if ($mhasibuRole) {
-            $mhasibuUser = User::updateOrCreate(
-                ['email' => 'KKKT-AGAPE-' . $year . '-0002@kkkt-agape.org'],
+        if ($katibuRole) {
+            $katibuUser = User::updateOrCreate(
+                ['email' => 'CASFETA-2026-0002@casfeta.org'],
                 [
                     'name' => 'Grace Neema Kimaro',
-                    'email' => 'KKKT-AGAPE-' . $year . '-0002@kkkt-agape.org',
+                    'email' => 'CASFETA-2026-0002@casfeta.org',
                     'password' => Hash::make('kimaro'),
-                    'role_id' => $mhasibuRole->id,
+                    'role_id' => $katibuRole->id,
                     'is_active' => true,
                     'email_verified_at' => now(),
                 ]
             );
             $this->command->info('');
-            $this->command->info('Accountant user created:');
-            $this->command->info('   Namba ya Kadi: KKKT-AGAPE-' . $year . '-0002');
+            $this->command->info('Katibu (Secretary) created:');
+            $this->command->info('   Namba ya Uanachama: CASFETA-2026-0002');
             $this->command->info('   Nenosiri: kimaro');
         }
 
-        // Create Mwanachama (Member) users
-        // Member Numbers: KKKT-AGAPE-2025-0003 to KKKT-AGAPE-2025-0012
-        $members = [
+        // Create Mwanafunzi (Student Member) users
+        // Member Numbers: CASFETA-2026-0003 to CASFETA-2026-0015
+        $students = [
             ['name' => 'John Peter Mwangi', 'password' => 'mwangi'],
             ['name' => 'Sarah Elizabeth Moshi', 'password' => 'moshi'],
             ['name' => 'Emmanuel Joseph Komba', 'password' => 'komba'],
@@ -81,26 +82,29 @@ class AdminUserSeeder extends Seeder
             ['name' => 'Joyce Ester Kilave', 'password' => 'kilave'],
             ['name' => 'Michael George Lyatuu', 'password' => 'lyatuu'],
             ['name' => 'Ruth Anna Swai', 'password' => 'swai'],
+            ['name' => 'David Elias Shirima', 'password' => 'shirima'],
+            ['name' => 'Esther Martha Lema', 'password' => 'lema'],
+            ['name' => 'Daniel Francis Mbogho', 'password' => 'mbogho'],
         ];
 
-        if ($mwanachamaRole) {
+        if ($mwanafunziRole) {
             $this->command->info('');
-            $this->command->info('Member users created:');
+            $this->command->info('Wanafunzi (Students) created:');
 
-            foreach ($members as $index => $member) {
+            foreach ($students as $index => $student) {
                 $memberNumber = sprintf('%04d', $index + 3); // Start from 0003
                 User::updateOrCreate(
-                    ['email' => 'KKKT-AGAPE-' . $year . '-' . $memberNumber . '@kkkt-agape.org'],
+                    ['email' => 'CASFETA-2026-' . $memberNumber . '@casfeta.org'],
                     [
-                        'name' => $member['name'],
-                        'email' => 'KKKT-AGAPE-' . $year . '-' . $memberNumber . '@kkkt-agape.org',
-                        'password' => Hash::make($member['password']),
-                        'role_id' => $mwanachamaRole->id,
+                        'name' => $student['name'],
+                        'email' => 'CASFETA-2026-' . $memberNumber . '@casfeta.org',
+                        'password' => Hash::make($student['password']),
+                        'role_id' => $mwanafunziRole->id,
                         'is_active' => true,
                         'email_verified_at' => now(),
                     ]
                 );
-                $this->command->info('   KKKT-AGAPE-' . $year . '-' . $memberNumber . ' / ' . $member['password']);
+                $this->command->info('   CASFETA-2026-' . $memberNumber . ' / ' . $student['password']);
             }
         }
 

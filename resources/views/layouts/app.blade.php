@@ -1,3 +1,4 @@
+@if(!request()->ajax())
 <!DOCTYPE html>
 <html lang="sw">
 <head>
@@ -8,8 +9,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>@yield('title', 'Mfumo wa Kanisa')</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/kkkt_logo.png') }}">
+    <title>@yield('title', 'CASFETA Fellowship')</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/casfeta.png') }}">
 
     <!-- CRITICAL: Prevent FOUC - Hide page until CSS loads -->
     <style id="critical-css">
@@ -25,7 +26,7 @@
             width: 280px !important;
             height: 100vh !important;
             z-index: 1000 !important;
-            background: linear-gradient(180deg, #360958 0%, #2a0745 50%, #1f0533 100%) !important;
+            background: #2D3748 !important;
             display: flex !important;
             flex-direction: column !important;
         }
@@ -58,18 +59,18 @@
                 extend: {
                     colors: {
                         primary: {
-                            50: '#faf5ff',
-                            100: '#f3e8ff',
-                            500: '#360958',
-                            600: '#2a0745',
-                            700: '#1f0533',
-                            800: '#150324',
+                            50: '#FFF8F2',
+                            100: '#FFE8D4',
+                            500: '#FF9B51',
+                            600: '#E8853A',
+                            700: '#D06F24',
+                            800: '#B85D1E',
                         },
                         secondary: {
-                            50: '#fefce8',
-                            100: '#fef9c3',
-                            500: '#efc120',
-                            600: '#d4a81c',
+                            50: '#F7FAFC',
+                            100: '#EDF2F7',
+                            500: '#2D3748',
+                            600: '#1A202C',
                         }
                     }
                 }
@@ -78,8 +79,8 @@
     </script>
     <style>
         :root {
-            --primary: #360958;
-            --secondary: #efc120;
+            --primary: #FF9B51;
+            --secondary: #2D3748;
         }
         * {
             margin: 0;
@@ -100,7 +101,7 @@
             left: 0;
             top: 0;
             height: 100vh;
-            background: linear-gradient(180deg, #360958 0%, #2a0745 50%, #1f0533 100%);
+            background: #2D3748;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: 1000;
             display: flex;
@@ -334,13 +335,13 @@
         }
 
         .sidebar-link:hover {
-            background-color: rgba(239, 193, 32, 0.15);
-            color: #efc120;
+            background-color: rgba(255, 155, 81, 0.15);
+            color: #FFFFFF;
         }
 
         .sidebar-link.active {
-            background: linear-gradient(135deg, #efc120 0%, #d4a81c 100%);
-            color: #360958;
+            background: #FF9B51;
+            color: #FFFFFF;
             font-weight: 600;
         }
 
@@ -360,8 +361,8 @@
 
         .request-badge {
             margin-left: auto;
-            background: linear-gradient(135deg, #efc120, #d4a81c);
-            color: #360958;
+            background: linear-gradient(135deg, #FFFFFF, #FFD4A8);
+            color: #FF9B51;
             padding: 0.25rem 0.625rem;
             border-radius: 20px;
             font-size: 0.75rem;
@@ -375,7 +376,7 @@
             left: 100%;
             top: 50%;
             transform: translateY(-50%);
-            background: #1f0533;
+            background: #D06F24;
             color: white;
             padding: 0.5rem 0.875rem;
             border-radius: 8px;
@@ -388,7 +389,7 @@
             margin-left: 0.875rem;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
             pointer-events: none;
-            z-index: 99999;
+            z-index: 1001;
         }
 
         .sidebar-tooltip::before {
@@ -398,7 +399,7 @@
             top: 50%;
             transform: translateY(-50%);
             border: 6px solid transparent;
-            border-right-color: #1f0533;
+            border-right-color: #D06F24;
         }
 
         @media (min-width: 1025px) {
@@ -420,7 +421,6 @@
             padding: 1.25rem 0;
             border-top: 1px solid rgba(255, 255, 255, 0.12);
             margin-top: auto;
-            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.1) 100%);
             height: 80px;
             flex-shrink: 0;
         }
@@ -504,7 +504,7 @@
 
         .toggle-btn:hover {
             background: #f3f4f6;
-            color: #360958;
+            color: #FF9B51;
             transform: scale(1.05);
         }
 
@@ -524,7 +524,7 @@
         .header-title h2 {
             font-size: 1.625rem;
             font-weight: 600;
-            color: #360958;
+            color: #FF9B51;
             margin-bottom: 0.25rem;
             line-height: 1.2;
             white-space: nowrap;
@@ -566,7 +566,7 @@
 
         .notification-btn:hover {
             background: #f3f4f6;
-            color: #360958;
+            color: #FF9B51;
             transform: scale(1.05);
         }
 
@@ -639,7 +639,7 @@
 
         .notification-dropdown-header {
             padding: 1rem 1.25rem;
-            background: linear-gradient(135deg, #360958, #2a0745);
+            background: linear-gradient(135deg, #FF9B51, #E8853A);
             color: white;
             display: flex;
             justify-content: space-between;
@@ -734,14 +734,14 @@
 
         .notification-dropdown-footer a {
             font-size: 0.875rem;
-            color: #360958;
+            color: #FF9B51;
             font-weight: 600;
             text-decoration: none;
             transition: color 0.2s;
         }
 
         .notification-dropdown-footer a:hover {
-            color: #efc120;
+            color: #FFFFFF;
         }
 
         @media (max-width: 480px) {
@@ -774,7 +774,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #360958;
+            color: #FF9B51;
             box-shadow: 0 2px 6px rgba(54, 9, 88, 0.15);
             flex-shrink: 0;
         }
@@ -949,7 +949,7 @@
 
         .notification-header {
             padding: 14px 16px;
-            background: linear-gradient(135deg, #360958 0%, #2a0745 100%);
+            background: linear-gradient(135deg, #FF9B51 0%, #E8853A 100%);
             color: white;
             display: flex;
             align-items: center;
@@ -1169,15 +1169,15 @@
             <!-- Logo -->
             <div class="sidebar-logo">
                 <div class="logo-icon" style="padding: 4px;">
-                    <img src="{{ asset('images/kkkt_logo.png') }}" alt="KKKT Logo" class="w-full h-full object-contain">
+                    <img src="{{ asset('images/casfeta.png') }}" alt="CASFETA Logo" class="w-full h-full object-contain">
                 </div>
-                <span class="logo-text">KKKT Agape</span>
+                <span class="logo-text">CASFETA</span>
             </div>
 
             <!-- Navigation -->
             <nav class="sidebar-nav">
-                <!-- Dashboard - Visible to Mchungaji & Muhasibu ONLY -->
-                @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
+                <!-- Dashboard - Visible to Mwenyekiti & Katibu -->
+                @if(Auth::user()->isMwenyekiti() || Auth::user()->isKatibu())
                 <a href="{{ route('dashboard') }}" class="sidebar-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                     <i class="fas fa-home"></i>
                     <span class="sidebar-text">Dashboard</span>
@@ -1185,51 +1185,35 @@
                 </a>
                 @endif
 
-                <!-- Member Portal - Visible to All -->
-                <a href="{{ route('member.portal') }}" class="sidebar-link {{ request()->routeIs('member.*') ? 'active' : '' }}">
-                    <i class="fas fa-user-circle"></i>
-                    <span class="sidebar-text">Portal Yangu</span>
-                    <div class="sidebar-tooltip">Portal Yangu</div>
-                </a>
-
-                <!-- SECTION FOR MCHUNGAJI AND MUHASIBU ONLY -->
-                @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
-                    <!-- Members - Only for Admin & Pastor -->
+                <!-- SECTION FOR MWENYEKITI AND KATIBU ONLY -->
+                @if(Auth::user()->isMwenyekiti() || Auth::user()->isKatibu())
+                    <!-- Members -->
                     <a href="{{ route('members.index') }}" class="sidebar-link {{ request()->routeIs('members.*') ? 'active' : '' }}">
                         <i class="fas fa-users"></i>
-                        <span class="sidebar-text">Waumini</span>
-                        <div class="sidebar-tooltip">Waumini</div>
+                        <span class="sidebar-text">Wanafunzi</span>
+                        <div class="sidebar-tooltip">Wanafunzi</div>
                     </a>
 
-                    <!-- Financial Sections - Only for Admin & Accountant -->
-                    <a href="{{ route('income.index') }}" class="sidebar-link {{ request()->routeIs('income.*') ? 'active' : '' }}">
+                    <!-- Attendance -->
+                    <a href="{{ route('attendance.index') }}" class="sidebar-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span class="sidebar-text">Mahudhurio</span>
+                        <div class="sidebar-tooltip">Mahudhurio</div>
+                    </a>
+
+                    <!-- Contributions -->
+                    <a href="{{ route('contributions.index') }}" class="sidebar-link {{ request()->routeIs('contributions.*') ? 'active' : '' }}">
                         <i class="fas fa-hand-holding-usd"></i>
-                        <span class="sidebar-text">Mapato</span>
-                        <div class="sidebar-tooltip">Mapato</div>
-                    </a>
-                    <a href="{{ route('expenses.index') }}" class="sidebar-link {{ request()->routeIs('expenses.*') ? 'active' : '' }}">
-                        <i class="fas fa-receipt"></i>
-                        <span class="sidebar-text">Matumizi</span>
-                        <div class="sidebar-tooltip">Matumizi</div>
-                    </a>
-                    <a href="{{ route('offerings.index') }}" class="sidebar-link {{ request()->routeIs('offerings.*') ? 'active' : '' }}">
-                        <i class="fas fa-gift"></i>
-                        <span class="sidebar-text">Sadaka</span>
-                        <div class="sidebar-tooltip">Sadaka</div>
-                    </a>
-                    <a href="{{ route('requests.index') }}" class="sidebar-link {{ request()->routeIs('requests.*') ? 'active' : '' }}">
-                        <i class="fas fa-paper-plane"></i>
-                        <span class="sidebar-text">Maombi ya Fedha</span>
-                        <div class="sidebar-tooltip">Maombi ya Fedha</div>
+                        <span class="sidebar-text">Michango</span>
+                        <div class="sidebar-tooltip">Michango</div>
                     </a>
                 @endif
 
-                <!-- SECTION FOR ALL USERS (MWANACHAMA, MCHUNGAJI, MUHASIBU) -->
-                <!-- Pastoral Services - Visible to All -->
-                <a href="{{ route('pastoral-services.index') }}" class="sidebar-link {{ request()->routeIs('pastoral-services.*') ? 'active' : '' }}">
-                    <i class="fas fa-praying-hands"></i>
-                    <span class="sidebar-text">Huduma za Kichungaji</span>
-                    <div class="sidebar-tooltip">Huduma za Kichungaji</div>
+                <!-- Cells/Jumuiya - Visible to All -->
+                <a href="{{ route('jumuiyas.index') }}" class="sidebar-link {{ request()->routeIs('jumuiyas.*') ? 'active' : '' }}">
+                    <i class="fas fa-user-friends"></i>
+                    <span class="sidebar-text">Seli</span>
+                    <div class="sidebar-tooltip">Seli</div>
                 </a>
 
                 <!-- Events - Visible to All -->
@@ -1239,31 +1223,24 @@
                     <div class="sidebar-tooltip">Matukio</div>
                 </a>
 
-                <!-- Messages - Leaders Only (Mchungaji, Mhasibu) -->
-                @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
-                @if(\Illuminate\Support\Facades\Route::has('messages.index'))
-                @php
-                    try {
-                        $sidebarUnreadMessages = \App\Models\Message::where('receiver_id', Auth::id())->where('is_read', false)->count();
-                    } catch (\Exception $e) {
-                        $sidebarUnreadMessages = 0;
-                    }
-                @endphp
-                <a href="{{ route('messages.index') }}" class="sidebar-link {{ request()->routeIs('messages.*') ? 'active' : '' }}">
-                    <i class="fas fa-comments"></i>
-                    <span class="sidebar-text">Ujumbe</span>
-                    @if($sidebarUnreadMessages > 0)
-                        <span class="request-badge">{{ $sidebarUnreadMessages }}</span>
-                    @endif
-                    <div class="sidebar-tooltip">Ujumbe</div>
+                <!-- Elimu/Learning - Visible to All -->
+                <a href="{{ route('elimu.index') }}" class="sidebar-link {{ request()->routeIs('elimu.*') ? 'active' : '' }}">
+                    <i class="fas fa-book-reader"></i>
+                    <span class="sidebar-text">Elimu</span>
+                    <div class="sidebar-tooltip">Elimu</div>
                 </a>
-                @endif
-                @endif
 
-                <!-- SECTION FOR MCHUNGAJI AND MUHASIBU ONLY -->
-                @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
-                    <!-- Reports - Only for Admin & Accountant -->
-                    <a href="{{ route('export.excel') }}" class="sidebar-link {{ request()->routeIs('export.excel*') || request()->routeIs('reports.*') ? 'active' : '' }}">
+                <!-- Departments - Visible to All -->
+                <a href="{{ route('departments.index') }}" class="sidebar-link {{ request()->routeIs('departments.*') ? 'active' : '' }}">
+                    <i class="fas fa-sitemap"></i>
+                    <span class="sidebar-text">Idara</span>
+                    <div class="sidebar-tooltip">Idara</div>
+                </a>
+
+
+                <!-- Reports - Leaders Only -->
+                @if(Auth::user()->isMwenyekiti() || Auth::user()->isKatibu())
+                    <a href="{{ route('reports.index') }}" class="sidebar-link {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                         <i class="fas fa-chart-bar"></i>
                         <span class="sidebar-text">Ripoti</span>
                         <div class="sidebar-tooltip">Ripoti</div>
@@ -1302,79 +1279,39 @@
                     </button>
                     <div class="header-title">
                         <h2>@yield('page-title', 'Dashboard')</h2>
-                        <p>@yield('page-subtitle', 'Karibu kwenye mfumo wa usimamizi wa kanisa')</p>
+                        <p>@yield('page-subtitle', 'Karibu kwenye mfumo wa CASFETA Fellowship')</p>
                     </div>
                 </div>
                 <div class="header-right">
-                    <!-- Messages Button - Leaders Only (Mchungaji, Mhasibu) -->
-                    @if(Auth::user()->isMchungaji() || Auth::user()->isMhasibu())
-                    @if(\Illuminate\Support\Facades\Route::has('messages.index'))
-                    <a href="{{ route('messages.index') }}" class="notification-btn" aria-label="Ujumbe" title="Ujumbe">
-                        <i class="fas fa-comment-dots"></i>
-                        @php
-                            try {
-                                $headerUnreadMessages = \App\Models\Message::where('receiver_id', Auth::id())->where('is_read', false)->count();
-                            } catch (\Exception $e) {
-                                $headerUnreadMessages = 0;
-                            }
-                        @endphp
-                        @if($headerUnreadMessages > 0)
-                        <span class="notification-badge" style="background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 2px 6px rgba(34, 197, 94, 0.4);">{{ $headerUnreadMessages }}</span>
-                        @endif
-                    </a>
-                    @endif
-                    @endif
 
                     <!-- Notification Dropdown -->
                     <div class="relative" id="notificationWrapper">
                         <button class="notification-btn" id="notificationToggle" aria-label="Notifications">
                             <i class="fas fa-bell"></i>
                             @php
-                                // Check if user needs to change password
                                 $needsPasswordChange = Auth::user()->needsPasswordChange();
-
-                                $pendingRequests = 0;
-                                $pendingPastoral = 0;
-                                $pendingMembers = 0;
                                 $newEvents = 0;
-                                $memberPastoral = 0;
+                                $pendingMembers = 0;
                                 $totalNotifications = ($needsPasswordChange ? 1 : 0);
 
-                                // Different notifications for members vs admin
                                 try {
-                                    if (Auth::user()->isMwanachama()) {
-                                        // Member sees only their pastoral service updates and new events
-                                        if (Auth::user()->member) {
-                                            $memberPastoral = \App\Models\PastoralService::where('member_id', Auth::user()->member->id)
-                                                ->whereIn('status', ['Imeidhinishwa', 'Imekataliwa', 'Imekamilika'])
-                                                ->where('updated_at', '>=', now()->subDays(7))
-                                                ->count();
-                                        }
-                                        $newEvents = \App\Models\Event::where('is_active', true)
-                                            ->where('created_at', '>=', now()->subDays(7))
-                                            ->where('event_date', '>=', now())
-                                            ->count();
-                                        $pendingPastoral = $memberPastoral;
-                                        $totalNotifications = $memberPastoral + $newEvents + ($needsPasswordChange ? 1 : 0);
-                                    } else {
-                                        // Admin/Pastor sees all pending items
-                                        $pendingRequests = \App\Models\Request::where('status', 'Inasubiri')->count();
-                                        $pendingPastoral = \App\Models\PastoralService::where('status', 'Inasubiri')->count();
-                                        if (Auth::user()->isMchungaji() || Auth::user()->isMhasibu()) {
-                                            $pendingMembers = \App\Models\User::where('is_active', false)->count();
-                                        }
-                                        $totalNotifications = $pendingRequests + $pendingPastoral + $pendingMembers + ($needsPasswordChange ? 1 : 0);
+                                    $newEvents = \App\Models\Event::where('is_active', true)
+                                        ->where('created_at', '>=', now()->subDays(7))
+                                        ->where('event_date', '>=', now())
+                                        ->count();
+
+                                    if (Auth::user()->isMwenyekiti() || Auth::user()->isKatibu()) {
+                                        $pendingMembers = \App\Models\User::where('is_active', false)->count();
                                     }
-                                } catch (\Exception $e) {
-                                    // Ignore DB errors; fallbacks already set
-                                }
+
+                                    $totalNotifications += $newEvents + $pendingMembers;
+                                } catch (\Exception $e) {}
                             @endphp
                             @if($totalNotifications > 0)
                             <span class="notification-badge" id="notificationBadge">{{ $totalNotifications }}</span>
                             @endif
                         </button>
 
-                        <!-- Notification Dropdown Panel -->
                         <div class="notification-dropdown hidden" id="notificationDropdown">
                             <div class="notification-dropdown-header">
                                 <h3><i class="fas fa-bell mr-2"></i>Arifa</h3>
@@ -1387,7 +1324,6 @@
                                     <p>Hakuna arifa mpya</p>
                                 </div>
                                 @else
-                                    {{-- Password change notification (shown first, for all users with default password) --}}
                                     @if($needsPasswordChange)
                                     <a href="{{ route('settings.index') }}?tab=password" class="notification-item">
                                         <div class="notification-item-icon bg-orange-100">
@@ -1401,82 +1337,35 @@
                                     </a>
                                     @endif
 
-                                    @if(Auth::user()->isMwanachama())
-                                        {{-- Member notifications --}}
-                                        @if($pendingPastoral > 0)
-                                        <a href="{{ route('pastoral-services.index') }}" class="notification-item">
-                                            <div class="notification-item-icon bg-purple-100">
-                                                <i class="fas fa-praying-hands text-purple-600"></i>
-                                            </div>
-                                            <div class="notification-item-content">
-                                                <p class="notification-item-title">Huduma za Kichungaji</p>
-                                                <p class="notification-item-desc">{{ $pendingPastoral }} maombi yako yamepata majibu</p>
-                                            </div>
-                                            <span class="notification-item-badge bg-purple-500">{{ $pendingPastoral }}</span>
-                                        </a>
-                                        @endif
+                                    @if($newEvents > 0)
+                                    <a href="{{ route('events.index') }}" class="notification-item">
+                                        <div class="notification-item-icon bg-blue-100">
+                                            <i class="fas fa-calendar-alt text-blue-600"></i>
+                                        </div>
+                                        <div class="notification-item-content">
+                                            <p class="notification-item-title">Matukio Mapya</p>
+                                            <p class="notification-item-desc">{{ $newEvents }} matukio mapya yameongezwa</p>
+                                        </div>
+                                        <span class="notification-item-badge bg-blue-500">{{ $newEvents }}</span>
+                                    </a>
+                                    @endif
 
-                                        @if($newEvents > 0)
-                                        <a href="{{ route('events.index') }}" class="notification-item">
-                                            <div class="notification-item-icon bg-blue-100">
-                                                <i class="fas fa-calendar-alt text-blue-600"></i>
-                                            </div>
-                                            <div class="notification-item-content">
-                                                <p class="notification-item-title">Matukio Mapya</p>
-                                                <p class="notification-item-desc">{{ $newEvents }} matukio mapya yameongezwa</p>
-                                            </div>
-                                            <span class="notification-item-badge bg-blue-500">{{ $newEvents }}</span>
-                                        </a>
-                                        @endif
-                                    @else
-                                        {{-- Admin/Pastor notifications --}}
-                                        @if($pendingRequests > 0)
-                                        <a href="{{ route('requests.index') }}" class="notification-item">
-                                            <div class="notification-item-icon bg-yellow-100">
-                                                <i class="fas fa-paper-plane text-yellow-600"></i>
-                                            </div>
-                                            <div class="notification-item-content">
-                                                <p class="notification-item-title">Maombi ya Fedha</p>
-                                                <p class="notification-item-desc">{{ $pendingRequests }} maombi yanasubiri kuidhinishwa</p>
-                                            </div>
-                                            <span class="notification-item-badge bg-yellow-500">{{ $pendingRequests }}</span>
-                                        </a>
-                                        @endif
-
-                                        @if($pendingPastoral > 0)
-                                        <a href="{{ route('pastoral-services.index') }}" class="notification-item">
-                                            <div class="notification-item-icon bg-purple-100">
-                                                <i class="fas fa-praying-hands text-purple-600"></i>
-                                            </div>
-                                            <div class="notification-item-content">
-                                                <p class="notification-item-title">Huduma za Kichungaji</p>
-                                                <p class="notification-item-desc">{{ $pendingPastoral }} maombi yanasubiri kuidhinishwa</p>
-                                            </div>
-                                            <span class="notification-item-badge bg-purple-500">{{ $pendingPastoral }}</span>
-                                        </a>
-                                        @endif
-
-                                        @if($pendingMembers > 0)
-                                        <a href="{{ route('members.index') }}?status=pending" class="notification-item">
-                                            <div class="notification-item-icon bg-green-100">
-                                                <i class="fas fa-user-plus text-green-600"></i>
-                                            </div>
-                                            <div class="notification-item-content">
-                                                <p class="notification-item-title">Usajili Mpya</p>
-                                                <p class="notification-item-desc">{{ $pendingMembers }} wanachama wanasubiri kuidhinishwa</p>
-                                            </div>
-                                            <span class="notification-item-badge bg-green-500">{{ $pendingMembers }}</span>
-                                        </a>
-                                        @endif
+                                    @if($pendingMembers > 0)
+                                    <a href="{{ route('members.index') }}?status=pending" class="notification-item">
+                                        <div class="notification-item-icon bg-green-100">
+                                            <i class="fas fa-user-plus text-green-600"></i>
+                                        </div>
+                                        <div class="notification-item-content">
+                                            <p class="notification-item-title">Usajili Mpya</p>
+                                            <p class="notification-item-desc">{{ $pendingMembers }} wanafunzi wanasubiri kuidhinishwa</p>
+                                        </div>
+                                        <span class="notification-item-badge bg-green-500">{{ $pendingMembers }}</span>
+                                    </a>
                                     @endif
                                 @endif
                             </div>
                             <div class="notification-dropdown-footer">
-                                @if(Auth::user()->isMwanachama())
-                                <a href="{{ route('pastoral-services.index') }}">Ona huduma zangu <i class="fas fa-arrow-right ml-1"></i></a>
-                                @else
-                                <a href="{{ route('requests.index') }}">Ona maombi yote <i class="fas fa-arrow-right ml-1"></i></a>
-                                @endif
+                                <a href="{{ route('events.index') }}">Ona matukio yote <i class="fas fa-arrow-right ml-1"></i></a>
                             </div>
                         </div>
                     </div>
@@ -1493,7 +1382,7 @@
                             <i class="fas fa-user"></i>
                         </div>
                         <div class="header-user-info">
-                            <p>{{ Auth::user()->name ?? 'Admin Kanisa' }}</p>
+                            <p>{{ Auth::user()->name ?? 'CASFETA Admin' }}</p>
                             <span> {{Auth::user()->role->name}}</span>
                         </div>
                     </div>
@@ -1843,35 +1732,6 @@
                     `;
                 }
 
-                if (data.pending_requests > 0) {
-                    html += `
-                        <a href="{{ route('requests.index') }}" class="notification-item">
-                            <div class="notification-item-icon bg-yellow-100">
-                                <i class="fas fa-paper-plane text-yellow-600"></i>
-                            </div>
-                            <div class="notification-item-content">
-                                <p class="notification-item-title">Maombi ya Fedha</p>
-                                <p class="notification-item-desc">${data.pending_requests} maombi yanasubiri kuidhinishwa</p>
-                            </div>
-                            <span class="notification-item-badge bg-yellow-500">${data.pending_requests}</span>
-                        </a>
-                    `;
-                }
-
-                if (data.pending_pastoral > 0) {
-                    html += `
-                        <a href="{{ route('pastoral-services.index') }}" class="notification-item">
-                            <div class="notification-item-icon bg-purple-100">
-                                <i class="fas fa-praying-hands text-purple-600"></i>
-                            </div>
-                            <div class="notification-item-content">
-                                <p class="notification-item-title">Huduma za Kichungaji</p>
-                                <p class="notification-item-desc">${data.pending_pastoral} maombi yanasubiri kuidhinishwa</p>
-                            </div>
-                            <span class="notification-item-badge bg-purple-500">${data.pending_pastoral}</span>
-                        </a>
-                    `;
-                }
 
                 if (data.pending_members > 0) {
                     html += `
@@ -1978,7 +1838,7 @@
                             <h3 class="text-xl font-bold text-gray-900 mb-2">Muda wa Kikao Unakaribia Kuisha!</h3>
                             <p class="text-gray-600 mb-2">Utaondolewa kwenye mfumo baada ya <span id="countdownSeconds" class="font-bold text-red-600">60</span> sekunde kwa kukosa shughuli.</p>
                             <p class="text-sm text-gray-500 mb-6">Bofya kitufe hapa chini kuendelea kutumia mfumo.</p>
-                            <button onclick="resetInactivityTimer()" class="w-full px-6 py-3 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #360958 0%, #2a0745 100%);">
+                            <button onclick="resetInactivityTimer()" class="w-full px-6 py-3 text-white font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2" style="background: linear-gradient(135deg, #FF9B51 0%, #E8853A 100%);">
                                 <i class="fas fa-sync-alt"></i>
                                 <span>Endelea Kutumia Mfumo</span>
                             </button>
@@ -2211,27 +2071,9 @@
         // window.alert = (message) => showAlertModal(message, 'info');
 
         // ============================================
-        // PREVENT BROWSER BACK/FORWARD NAVIGATION
+        // SESSION VALIDITY CHECK
         // ============================================
         (function() {
-            // Push current state to prevent going back
-            history.pushState(null, null, location.href);
-
-            // Listen for popstate (when user tries to go back/forward)
-            window.addEventListener('popstate', function(event) {
-                // Push state again to keep user on current page
-                history.pushState(null, null, location.href);
-            });
-
-            // Handle page show event (when page is restored from bfcache)
-            window.addEventListener('pageshow', function(event) {
-                if (event.persisted) {
-                    // Page was restored from browser cache - force full reload from server
-                    window.location.replace(window.location.href);
-                }
-            });
-
-            // Check session validity
             function checkSessionValidity() {
                 fetch('/panel/check-session', {
                     method: 'GET',
@@ -2242,21 +2084,165 @@
                     }
                 }).then(function(response) {
                     if (!response.ok || response.status === 401) {
-                        // Session invalid - redirect to login
                         window.location.replace('{{ route("login") }}');
                     }
                 }).catch(function() {
-                    // On error, reload page to let server handle it
                     window.location.reload();
                 });
             }
 
-            // Check session when page becomes visible after being hidden
             document.addEventListener('visibilitychange', function() {
                 if (!document.hidden) {
                     checkSessionValidity();
                 }
             });
+        })();
+
+        // ============================================
+        // AJAX NAVIGATION - No full page refresh
+        // ============================================
+        (function() {
+            var contentArea = document.querySelector('.content-area');
+            var headerTitle = document.querySelector('.header-title h2');
+            var headerSubtitle = document.querySelector('.header-title p');
+
+            if (!contentArea) return;
+
+            function updateActiveSidebarLink(url) {
+                document.querySelectorAll('.sidebar-link').forEach(function(link) {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === url) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+            function reexecuteScripts(container) {
+                container.querySelectorAll('script').forEach(function(oldScript) {
+                    var newScript = document.createElement('script');
+                    Array.from(oldScript.attributes).forEach(function(attr) {
+                        newScript.setAttribute(attr.name, attr.value);
+                    });
+                    newScript.textContent = oldScript.textContent;
+                    oldScript.parentNode.replaceChild(newScript, oldScript);
+                });
+            }
+
+            var isNavigating = false;
+
+            function navigateTo(url, pushState) {
+                if (isNavigating) return;
+                if (!url || url === '#' || url.startsWith('javascript:')) return;
+                if (url.startsWith('http') && !url.startsWith(window.location.origin + '/')) return;
+
+                // Don't navigate if already on same URL
+                var currentPath = window.location.pathname + window.location.search;
+                var targetPath = url.replace(window.location.origin, '');
+                if (currentPath === targetPath) return;
+
+                isNavigating = true;
+
+                // Show loading indication
+                contentArea.style.opacity = '0.4';
+                contentArea.style.transition = 'opacity 0.2s ease';
+
+                fetch(url, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'X-CSRF-TOKEN': (document.querySelector('meta[name="csrf-token"]') || {}).content || ''
+                    }
+                })
+                .then(function(response) {
+                    if (!response.ok) throw new Error('Page load failed');
+                    return response.text();
+                })
+                .then(function(html) {
+                    // Parse page data
+                    var pageData = { title: '', pageTitle: '', pageSubtitle: '' };
+                    var match = html.match(/<script[^>]*id="ajax-page-data"[^>]*>([\s\S]*?)<\/script>/);
+                    if (match) {
+                        try {
+                            pageData = JSON.parse(match[1]);
+                        } catch(e) {}
+                    }
+
+                    // Remove the page-data script from HTML
+                    var contentHtml = html.replace(/<script[^>]*id="ajax-page-data"[^>]*>[\s\S]*?<\/script>/, '').trim();
+
+                    // Update document title
+                    if (pageData.title) document.title = pageData.title;
+
+                    // Update header title/subtitle
+                    if (headerTitle && pageData.pageTitle) headerTitle.textContent = pageData.pageTitle;
+                    if (headerSubtitle && pageData.pageSubtitle) headerSubtitle.textContent = pageData.pageSubtitle;
+
+                    // Replace content
+                    contentArea.innerHTML = contentHtml;
+
+                    // Update URL
+                    if (pushState !== false) {
+                        history.pushState({ url: url, title: pageData.title || document.title }, '', url);
+                    }
+
+                    // Update sidebar active state
+                    updateActiveSidebarLink(url);
+
+                    // Re-execute scripts in the new content
+                    reexecuteScripts(contentArea);
+
+                    // Re-init notification toggle
+                    var notifToggle = document.getElementById('notificationToggle');
+                    var notifDropdown = document.getElementById('notificationDropdown');
+                    if (notifToggle && notifDropdown) {
+                        notifToggle.replaceWith(notifToggle.cloneNode(true));
+                        document.getElementById('notificationToggle').addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            document.getElementById('notificationDropdown').classList.toggle('hidden');
+                        });
+                    }
+
+                    contentArea.style.opacity = '1';
+                    isNavigating = false;
+                })
+                .catch(function(error) {
+                    console.error('AJAX navigation error:', error);
+                    contentArea.style.opacity = '1';
+                    isNavigating = false;
+                    // Fallback: full page reload
+                    window.location.href = url;
+                });
+            }
+
+            // Intercept sidebar link clicks
+            document.addEventListener('click', function(e) {
+                var link = e.target.closest('.sidebar-link');
+                if (link) {
+                    var href = link.getAttribute('href');
+                    if (href && !href.startsWith('#') && !href.startsWith('javascript:')) {
+                        e.preventDefault();
+                        navigateTo(href);
+                    }
+                }
+            });
+
+            // Handle browser back/forward
+            window.addEventListener('popstate', function(e) {
+                if (e.state && e.state.url) {
+                    navigateTo(e.state.url, false);
+                }
+            });
+
+            // Handle page show (bfcache)
+            window.addEventListener('pageshow', function(e) {
+                if (e.persisted) {
+                    window.location.replace(window.location.href);
+                }
+            });
+
+            // Store initial state
+            if (history.state === null) {
+                history.replaceState({ url: window.location.href, title: document.title }, '', window.location.href);
+            }
         })();
     </script>
 
@@ -2264,3 +2250,14 @@
     @yield('scripts')
 </body>
 </html>
+@else
+{{-- AJAX Response - only content without layout --}}
+<script id="ajax-page-data" type="application/json">{
+    "title": "@yield('title', 'CASFETA Fellowship')",
+    "pageTitle": "@yield('page-title', 'Dashboard')",
+    "pageSubtitle": "@yield('page-subtitle', 'Karibu kwenye mfumo wa CASFETA Fellowship')"
+}</script>
+@yield('content')
+@yield('modals')
+@yield('scripts')
+@endif

@@ -41,41 +41,9 @@ class MemberController extends Controller
             $query->where('gender', $request->gender);
         }
 
-        // Filter by marital status
-        if ($request->filled('marital_status')) {
-            $query->where('marital_status', $request->marital_status);
-        }
-
-        // Filter by special group
-        if ($request->filled('special_group')) {
-            $query->where('special_group', $request->special_group);
-        }
-
-        // Filter by age group
-        if ($request->filled('age_group')) {
-            $ageGroup = $request->age_group;
-            $query->whereNotNull('date_of_birth');
-
-            switch ($ageGroup) {
-                case 'Watoto': // < 18 years
-                    $query->where('date_of_birth', '>', Carbon::now()->subYears(18));
-                    break;
-                case 'Vijana': // 18-34 years
-                    $query->whereBetween('date_of_birth', [
-                        Carbon::now()->subYears(35),
-                        Carbon::now()->subYears(18)
-                    ]);
-                    break;
-                case 'Wazima': // 35-59 years
-                    $query->whereBetween('date_of_birth', [
-                        Carbon::now()->subYears(60),
-                        Carbon::now()->subYears(35)
-                    ]);
-                    break;
-                case 'Wazee': // >= 60 years
-                    $query->where('date_of_birth', '<=', Carbon::now()->subYears(60));
-                    break;
-            }
+        // Filter by year of study
+        if ($request->filled('year_of_study')) {
+            $query->where('year_of_study', $request->year_of_study);
         }
 
         // Filter by active status
@@ -101,13 +69,6 @@ class MemberController extends Controller
             'female' => Member::where('gender', 'Mke')->count(),
         ];
 
-        // Get dynamic filter options from database
-        $specialGroups = Member::whereNotNull('special_group')
-            ->distinct()
-            ->pluck('special_group')
-            ->filter()
-            ->values();
-
         // Get all distinct genders
         $genders = Member::whereNotNull('gender')
             ->distinct()
@@ -115,25 +76,12 @@ class MemberController extends Controller
             ->filter()
             ->values();
 
-        // Get all distinct marital statuses
-        $maritalStatuses = Member::whereNotNull('marital_status')
-            ->distinct()
-            ->pluck('marital_status')
-            ->filter()
-            ->values();
-
-        // Get all distinct age groups from members with date_of_birth
-        $members_for_age = Member::whereNotNull('date_of_birth')->get();
-        $ageGroups = $members_for_age->map(function($member) {
-            return $member->age_group;
-        })->filter()->unique()->values();
-
         // Handle AJAX request for table only
         if ($request->ajax() || $request->header('X-Requested-With') === 'XMLHttpRequest') {
             return view('panel.members._table', compact('members'));
         }
 
-        return view('panel.members.index', compact('members', 'stats', 'specialGroups', 'genders', 'maritalStatuses', 'ageGroups'));
+        return view('panel.members.index', compact('members', 'stats', 'genders'));
     }
 
     /**
@@ -141,19 +89,19 @@ class MemberController extends Controller
      */
     public function create()
     {
-        // Generate next member number for display - Format: KKKT-AGAPE-YYYY-NNNN (4 digits)
-        $year = date('Y');
-        $lastMember = Member::where('member_number', 'like', "KKKT-AGAPE-{$year}-%")
+        // Generate next member number for display - Format: CASFETA-YYYY-NNNN
+        $fullYear = date('Y');
+        $lastMember = Member::where('member_number', 'like', "CASFETA-{$fullYear}-%")
             ->orderBy('id', 'desc')
             ->first();
 
         $sequence = 1;
         if ($lastMember) {
             $parts = explode('-', $lastMember->member_number);
-            $sequence = isset($parts[3]) ? intval($parts[3]) + 1 : 1;
+            $sequence = isset($parts[2]) ? intval($parts[2]) + 1 : 1;
         }
 
-        $nextMemberNumber = 'KKKT-AGAPE-' . $year . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+        $nextMemberNumber = 'CASFETA-' . $fullYear . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
 
         // Get all roles, departments, and jumuiyas for selection
         $roles = \App\Models\Role::all();
@@ -176,24 +124,16 @@ class MemberController extends Controller
             'gender' => 'required|in:Mme,Mke',
             'phone' => 'required|string|max:20',
             'email' => 'nullable|email|max:255|unique:members,email',
-            'occupation' => 'nullable|string|max:100',
             'address' => 'nullable|string|max:255',
-            'house_number' => 'nullable|string|max:50',
-            'block_number' => 'nullable|string|max:50',
             'city' => 'nullable|string|max:100',
             'region' => 'nullable|string|max:100',
-            'neighbor_name' => 'nullable|string|max:100',
-            'neighbor_phone' => 'nullable|string|max:20',
-            'baptism_date' => 'nullable|date',
-            'confirmation_date' => 'nullable|date',
-            'membership_date' => 'nullable|date',
-            'marital_status' => 'nullable|in:Hajaoa/Hajaolewa,Ameoa/Ameolewa,Mjane/Mgane,Talaka',
-            'spouse_name' => 'nullable|string|max:100',
-            'spouse_phone' => 'nullable|string|max:20',
-            'church_elder' => 'nullable|string|max:100',
-            'pledge_number' => 'nullable|string|max:50',
-            'special_group' => 'nullable|string|max:100',
             'id_number' => 'nullable|string|max:50',
+            'year_of_study' => 'required|integer|in:1,2,3,4',
+            'course_program' => 'nullable|string|max:255',
+            'university' => 'nullable|string|max:255',
+            'registration_number' => 'nullable|string|max:100',
+            'room_number' => 'nullable|string|max:100',
+            'membership_year' => 'nullable|integer|min:2000|max:' . (date('Y') + 1),
             'notes' => 'nullable|string|max:1000',
             'role_id' => 'nullable|exists:roles,id',
             'department_id' => 'nullable|exists:departments,id',
@@ -201,53 +141,41 @@ class MemberController extends Controller
             'create_user_account' => 'nullable|boolean',
         ], [
             'first_name.required' => 'Tafadhali ingiza jina la kwanza',
-            'first_name.max' => 'Jina la kwanza ni refu mno',
             'last_name.required' => 'Tafadhali ingiza jina la ukoo',
-            'last_name.max' => 'Jina la ukoo ni refu mno',
-            'date_of_birth.date' => 'Tarehe ya kuzaliwa si sahihi',
-            'date_of_birth.before' => 'Tarehe ya kuzaliwa lazima iwe kabla ya leo',
             'gender.required' => 'Tafadhali chagua jinsia',
-            'gender.in' => 'Jinsia si sahihi',
             'phone.required' => 'Tafadhali ingiza nambari ya simu',
-            'phone.max' => 'Nambari ya simu ni ndefu mno',
-            'email.email' => 'Barua pepe si sahihi',
             'email.unique' => 'Barua pepe tayari imetumika',
-            'marital_status.in' => 'Hali ya ndoa si sahihi',
+            'year_of_study.required' => 'Tafadhali chagua mwaka wa masomo',
             'role_id.exists' => 'Jukumu liliochaguliwa halipo',
             'department_id.exists' => 'Idara iliyochaguliwa haipo',
             'jumuiya_id.exists' => 'Jumuiya iliyochaguliwa haipo',
         ]);
 
-        // Auto-generate member number - Format: KKKT-AGAPE-YYYY-NNNN (4 digits)
-        $year = date('Y');
-        $lastMember = Member::where('member_number', 'like', "KKKT-AGAPE-{$year}-%")
+        // Auto-generate CASFETA member number - Format: CASFETA-YYYY-NNNN (Primary identifier and login)
+        $fullYear = date('Y');
+        $lastMember = Member::where('member_number', 'like', "CASFETA-{$fullYear}-%")
             ->orderBy('id', 'desc')
             ->first();
 
         $sequence = 1;
         if ($lastMember) {
-            // Extract sequence number from format KKKT-AGAPE-YYYY-NNNN
             $parts = explode('-', $lastMember->member_number);
-            $sequence = isset($parts[3]) ? intval($parts[3]) + 1 : 1;
+            $sequence = isset($parts[2]) ? intval($parts[2]) + 1 : 1;
         }
 
-        $validated['member_number'] = 'KKKT-AGAPE-' . $year . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
-
-        // Set envelope number same as member number
-        $validated['envelope_number'] = $validated['member_number'];
-
+        $validated['member_number'] = 'CASFETA-' . $fullYear . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
         $validated['is_active'] = true;
 
         // Create user account if requested or if role/department is assigned
         $user = null;
         if ($request->has('create_user_account') || $request->filled('role_id') || $request->filled('department_id')) {
             // Default to Mwanachama role if no role specified
-            $roleId = $request->filled('role_id') ? $request->role_id : \App\Models\Role::where('slug', 'mwanachama')->first()->id;
+            $roleId = $request->filled('role_id') ? $request->role_id : \App\Models\Role::where('slug', 'mwanachama')->orWhere('slug', 'mwanafunzi')->first()->id;
 
             $user = \App\Models\User::create([
                 'name' => trim($validated['first_name'] . ' ' . $validated['last_name']),
-                'email' => $validated['member_number'] . '@kkkt-agape.org', // Use member number as email
-                'password' => \Hash::make($validated['last_name']), // Last name as default password
+                'email' => $validated['member_number'] . '@casfeta.org',
+                'password' => \Hash::make($validated['last_name']),
                 'role_id' => $roleId,
                 'department_id' => $request->department_id,
                 'is_active' => true,
@@ -258,7 +186,7 @@ class MemberController extends Controller
 
         $member = Member::create($validated);
 
-        $message = 'Muumini ameongezwa kikamilifu';
+        $message = 'Mwanafunzi ameongezwa kikamilifu';
         if ($user) {
             $message .= '. Akaunti ya mtumiaji imetengenezwa. Username: ' . $validated['member_number'] . ', Password: ' . $validated['last_name'];
         }
@@ -272,18 +200,11 @@ class MemberController extends Controller
      */
     public function show($id)
     {
-        $member = Member::with(['incomes.category'])->findOrFail($id);
+        $member = Member::with(['contributions', 'attendanceRecords.attendance'])->findOrFail($id);
 
-        // Get contribution summary
-        $contributionSummary = $member->incomes()
-            ->select('income_category_id', DB::raw('SUM(amount) as total'))
-            ->groupBy('income_category_id')
-            ->with('category')
-            ->get();
+        $totalContributions = $member->contributions()->sum('amount');
 
-        $totalContributions = $member->incomes()->sum('amount');
-
-        return view('panel.members.show', compact('member', 'contributionSummary', 'totalContributions'));
+        return view('panel.members.show', compact('member', 'totalContributions'));
     }
 
     /**
@@ -311,40 +232,25 @@ class MemberController extends Controller
             'gender' => 'required|in:Mme,Mke',
             'phone' => 'required|string|max:20',
             'email' => 'nullable|email|max:255|unique:members,email,' . $id,
-            'occupation' => 'nullable|string|max:100',
             'address' => 'nullable|string|max:255',
-            'house_number' => 'nullable|string|max:50',
-            'block_number' => 'nullable|string|max:50',
             'city' => 'nullable|string|max:100',
             'region' => 'nullable|string|max:100',
-            'neighbor_name' => 'nullable|string|max:100',
-            'neighbor_phone' => 'nullable|string|max:20',
-            'baptism_date' => 'nullable|date',
-            'confirmation_date' => 'nullable|date',
-            'membership_date' => 'nullable|date',
-            'marital_status' => 'nullable|in:Hajaoa/Hajaolewa,Ameoa/Ameolewa,Mjane/Mgane,Talaka',
-            'spouse_name' => 'nullable|string|max:100',
-            'spouse_phone' => 'nullable|string|max:20',
-            'church_elder' => 'nullable|string|max:100',
-            'pledge_number' => 'nullable|string|max:50',
-            'special_group' => 'nullable|string|max:100',
             'id_number' => 'nullable|string|max:50',
+            'year_of_study' => 'required|integer|in:1,2,3,4',
+            'course_program' => 'nullable|string|max:255',
+            'university' => 'nullable|string|max:255',
+            'registration_number' => 'nullable|string|max:100',
+            'room_number' => 'nullable|string|max:100',
+            'membership_year' => 'nullable|integer|min:2000|max:' . (date('Y') + 1),
             'is_active' => 'nullable|boolean',
             'notes' => 'nullable|string|max:1000',
         ], [
             'first_name.required' => 'Tafadhali ingiza jina la kwanza',
-            'first_name.max' => 'Jina la kwanza ni refu mno',
             'last_name.required' => 'Tafadhali ingiza jina la ukoo',
-            'last_name.max' => 'Jina la ukoo ni refu mno',
-            'date_of_birth.date' => 'Tarehe ya kuzaliwa si sahihi',
-            'date_of_birth.before' => 'Tarehe ya kuzaliwa lazima iwe kabla ya leo',
             'gender.required' => 'Tafadhali chagua jinsia',
-            'gender.in' => 'Jinsia si sahihi',
             'phone.required' => 'Tafadhali ingiza nambari ya simu',
-            'phone.max' => 'Nambari ya simu ni ndefu mno',
-            'email.email' => 'Barua pepe si sahihi',
             'email.unique' => 'Barua pepe tayari imetumika',
-            'marital_status.in' => 'Hali ya ndoa si sahihi',
+            'year_of_study.required' => 'Tafadhali chagua mwaka wa masomo',
         ]);
 
         // Handle is_active checkbox
@@ -353,7 +259,7 @@ class MemberController extends Controller
         $member->update($validated);
 
         return redirect()->route('members.index')
-            ->with('success', 'Taarifa za muumini zimebadilishwa kikamilifu');
+            ->with('success', 'Taarifa za mwanafunzi zimesasishwa kikamilifu');
     }
 
     /**
@@ -367,12 +273,12 @@ class MemberController extends Controller
         if (request()->expectsJson() || request()->ajax()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Muumini amefutwa kikamilifu',
+                'message' => 'Mwanafunzi amefutwa kikamilifu',
             ]);
         }
 
         return redirect()->route('members.index')
-            ->with('success', 'Muumini amefutwa kikamilifu');
+            ->with('success', 'Mwanafunzi amefutwa kikamilifu');
     }
 
     /**
@@ -382,25 +288,31 @@ class MemberController extends Controller
     {
         $member = Member::findOrFail($id);
 
-        $contributions = $member->incomes()
-            ->with('category')
-            ->orderBy('collection_date', 'desc')
+        $contributions = $member->contributions()
+            ->orderBy('contribution_date', 'desc')
             ->paginate(7);
 
-        $totalContributions = $member->incomes()->sum('amount');
+        $totalContributions = $member->contributions()->sum('amount');
 
-        // Get contributions grouped by year
-        $yearlyContributions = $member->incomes()
-            ->selectRaw('YEAR(collection_date) as year, SUM(amount) as total')
+        $yearlyContributions = $member->contributions()
+            ->selectRaw('YEAR(contribution_date) as year, SUM(amount) as total')
             ->groupBy('year')
             ->orderBy('year', 'desc')
             ->get();
+
+        // Get unique contribution types from descriptions
+        $contributionTypes = $member->contributions()
+            ->selectRaw('SUBSTRING_INDEX(description, " - ", 1) as type')
+            ->distinct()
+            ->orderBy('type')
+            ->pluck('type');
 
         return view('panel.members.contributions', compact(
             'member',
             'contributions',
             'totalContributions',
-            'yearlyContributions'
+            'yearlyContributions',
+            'contributionTypes'
         ));
     }
 
@@ -435,7 +347,7 @@ class MemberController extends Controller
 
             $imported = 0;
             $errors = [];
-            $year = date('Y');
+            $currentYear = date('y'); // Get last 2 digits for TYY format
 
             // Get default Mwanachama role for user accounts
             $defaultRole = Role::where('slug', 'mwanachama')->first();
@@ -506,19 +418,19 @@ class MemberController extends Controller
                     continue;
                 }
 
-                // Auto-generate member number - Format: KKKT-AGAPE-YYYY-NNNN (4 digits)
-                $lastMember = Member::where('member_number', 'like', "KKKT-AGAPE-{$year}-%")
+                // Auto-generate member number - Format: TYY-03-NNNN (4 digits)
+                $lastMember = Member::where('member_number', 'like', "T{$currentYear}-03-%")
                     ->orderBy('id', 'desc')
                     ->first();
 
                 $sequence = 1;
                 if ($lastMember) {
-                    // Extract sequence number from format KKKT-AGAPE-YYYY-NNNN
+                    // Extract sequence number from format TYY-03-NNNN
                     $parts = explode('-', $lastMember->member_number);
-                    $sequence = isset($parts[3]) ? intval($parts[3]) + 1 : 1;
+                    $sequence = isset($parts[2]) ? intval($parts[2]) + 1 : 1;
                 }
 
-                $memberNumber = 'KKKT-AGAPE-' . $year . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
+                $memberNumber = 'T' . $currentYear . '-03-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
                 $memberData['member_number'] = $memberNumber;
 
                 // Set envelope number same as member number
@@ -529,7 +441,7 @@ class MemberController extends Controller
                 // Create User account with password = last name
                 $user = User::create([
                     'name' => trim($memberData['first_name'] . ' ' . $memberData['last_name']),
-                    'email' => $memberNumber . '@kkkt-agape.org',
+                    'email' => $memberNumber . '@casfeta.org',
                     'password' => Hash::make($memberData['last_name']),
                     'role_id' => $defaultRole ? $defaultRole->id : null,
                     'is_active' => true,
@@ -542,7 +454,7 @@ class MemberController extends Controller
             }
 
             if ($imported > 0) {
-                $message = "Wanachama {$imported} wameongezwa kikamilifu. Kila muumini ana akaunti ya mtumiaji - Username: Namba ya Muumini, Password: Jina la Ukoo";
+                $message = "Wanachama {$imported} wameongezwa kikamilifu. Kila mwanafunzi ana akaunti ya mtumiaji - Username: Namba ya Muumini, Password: Jina la Ukoo";
                 if (count($errors) > 0) {
                     $message .= ". Kuna makosa " . count($errors) . " katika baadhi ya mistari.";
                 }
@@ -551,7 +463,7 @@ class MemberController extends Controller
                     ->with('import_errors', $errors);
             } else {
                 return redirect()->back()
-                    ->with('error', 'Hakuna muumini aliyeongezwa. Angalia makosa.')
+                    ->with('error', 'Hakuna mwanafunzi aliyeongezwa. Angalia makosa.')
                     ->with('import_errors', $errors);
             }
 
@@ -605,17 +517,11 @@ class MemberController extends Controller
         if (!$member) {
             return response()->json([
                 'success' => false,
-                'message' => 'Muumini hajapatikana'
+                'message' => 'Mwanafunzi hajapatikana'
             ], 404);
         }
 
-        // Get contribution summary
-        $totalContributions = $member->incomes()->sum('amount');
-        $contributionSummary = $member->incomes()
-            ->select('income_category_id', DB::raw('SUM(amount) as total'))
-            ->groupBy('income_category_id')
-            ->with('category')
-            ->get();
+        $totalContributions = $member->contributions()->sum('amount');
 
         return response()->json([
             'success' => true,
@@ -624,21 +530,19 @@ class MemberController extends Controller
                 'member_number' => $member->member_number,
                 'full_name' => $member->full_name,
                 'gender' => $member->gender,
-                'age' => $member->age,
-                'age_group' => $member->age_group,
                 'phone' => $member->phone,
                 'email' => $member->email,
                 'address' => $member->address,
                 'city' => $member->city,
                 'region' => $member->region,
-                'marital_status' => $member->marital_status,
-                'special_group' => $member->special_group,
-                'membership_date' => $member->membership_date?->format('d/m/Y'),
-                'baptism_date' => $member->baptism_date?->format('d/m/Y'),
-                'confirmation_date' => $member->confirmation_date?->format('d/m/Y'),
+                'year_of_study' => $member->year_of_study,
+                'course_program' => $member->course_program,
+                'university' => $member->university,
+                'registration_number' => $member->registration_number,
+                'room_number' => $member->room_number,
+                'membership_year' => $member->membership_year,
                 'is_active' => $member->is_active,
                 'total_contributions' => number_format($totalContributions, 2),
-                'contribution_summary' => $contributionSummary
             ]
         ]);
     }
@@ -656,7 +560,7 @@ class MemberController extends Controller
             $member->user->update(['is_active' => true]);
         }
 
-        $message = 'Muumini ' . $member->full_name . ' ameanzishwa kikamilifu';
+        $message = 'Mwanafunzi ' . $member->full_name . ' ameanzishwa kikamilifu';
 
         if (request()->expectsJson() || request()->ajax()) {
             return response()->json([
@@ -682,7 +586,7 @@ class MemberController extends Controller
             $member->user->update(['is_active' => false]);
         }
 
-        $message = 'Muumini ' . $member->full_name . ' amesimamishwa';
+        $message = 'Mwanafunzi ' . $member->full_name . ' amesimamishwa';
 
         if (request()->expectsJson() || request()->ajax()) {
             return response()->json([

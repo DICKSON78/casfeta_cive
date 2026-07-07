@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('title', 'Hariri Jumuiya - Mfumo wa Kanisa')
-@section('page-title', 'Hariri Jumuiya')
-@section('page-subtitle', 'Badilisha taarifa za jumuiya')
+@section('title', 'Hariri Seli - CASFETA Fellowship')
+@section('page-title', 'Hariri Seli')
+@section('page-subtitle', 'Badilisha taarifa za seli')
 
 @section('content')
 <div class="space-y-6">
     <!-- Header -->
     <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900">Hariri Jumuiya</h1>
+            <h1 class="text-3xl font-bold text-gray-900">Hariri Seli</h1>
             <p class="text-gray-600 mt-2">Badilisha taarifa za {{ $jumuiya->name }}</p>
         </div>
         <a href="{{ route('jumuiyas.index') }}"

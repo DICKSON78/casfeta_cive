@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Hariri Muumini - Mfumo wa Kanisa')
-@section('page-title', 'Hariri Muumini')
-@section('page-subtitle', 'Sasisha taarifa za muumini')
+@section('title', 'Hariri Mwanafunzi - CASFETA')
+@section('page-title', 'Hariri Mwanafunzi')
+@section('page-subtitle', 'Sasisha taarifa za mwanafunzi')
 
 @section('content')
 <div class="space-y-6">
@@ -14,7 +14,7 @@
                     <i class="fas fa-arrow-left mr-2"></i>
                     Rudi Orodhani
                 </a>
-                <h1 class="text-3xl font-bold text-gray-900">Hariri Muumini</h1>
+                <h1 class="text-3xl font-bold text-gray-900">Hariri Mwanafunzi</h1>
             </div>
             <div class="flex items-center gap-2">
                 <p class="text-gray-600">Sasisha taarifa za</p>
@@ -29,9 +29,8 @@
                     <i class="fas fa-hashtag text-primary-600"></i>
                 </div>
                 <div>
-                    <p class="text-sm text-gray-600">Namba ya Muumini:</p>
+                    <p class="text-sm text-gray-600">Namba ya Mwanafunzi:</p>
                     <p class="text-lg font-bold text-primary-600">{{ $member->member_number }}</p>
-                    <p class="text-xs text-gray-500 mt-1">Imehifadhiwa kikamilifu katika mfumo</p>
                 </div>
             </div>
         </div>
@@ -56,7 +55,6 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- First Name -->
                     <div>
                         <label for="first_name" class="block text-sm font-semibold text-gray-900 mb-2">
                             Jina la Kwanza <span class="text-red-500">*</span>
@@ -66,33 +64,27 @@
                                 <i class="fas fa-user text-gray-400"></i>
                             </div>
                             <input type="text" id="first_name" name="first_name" value="{{ old('first_name', $member->first_name) }}" required
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('first_name') border-red-500 @enderror"
-                                   placeholder="Jina la kwanza">
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('first_name') border-red-500 @enderror">
                         </div>
                         @error('first_name')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Middle Name -->
                     <div>
-                        <label for="middle_name" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Jina la Kati
-                        </label>
+                        <label for="middle_name" class="block text-sm font-semibold text-gray-900 mb-2">Jina la Kati</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-user-circle text-gray-400"></i>
                             </div>
                             <input type="text" id="middle_name" name="middle_name" value="{{ old('middle_name', $member->middle_name) }}"
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('middle_name') border-red-500 @enderror"
-                                   placeholder="Jina la kati">
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('middle_name') border-red-500 @enderror">
                         </div>
                         @error('middle_name')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Last Name -->
                     <div>
                         <label for="last_name" class="block text-sm font-semibold text-gray-900 mb-2">
                             Jina la Ukoo <span class="text-red-500">*</span>
@@ -102,24 +94,20 @@
                                 <i class="fas fa-users text-gray-400"></i>
                             </div>
                             <input type="text" id="last_name" name="last_name" value="{{ old('last_name', $member->last_name) }}" required
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('last_name') border-red-500 @enderror"
-                                   placeholder="Jina la ukoo">
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('last_name') border-red-500 @enderror">
                         </div>
                         @error('last_name')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Date of Birth -->
                     <div>
-                        <label for="date_of_birth" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Tarehe ya Kuzaliwa <span class="text-red-500">*</span>
-                        </label>
+                        <label for="date_of_birth" class="block text-sm font-semibold text-gray-900 mb-2">Tarehe ya Kuzaliwa</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-birthday-cake text-gray-400"></i>
                             </div>
-                            <input type="date" id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth', $member->date_of_birth) }}" required
+                            <input type="date" id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth', $member->date_of_birth) }}"
                                    class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('date_of_birth') border-red-500 @enderror">
                         </div>
                         @error('date_of_birth')
@@ -127,13 +115,10 @@
                         @enderror
                     </div>
 
-                    <!-- Gender -->
                     <div>
-                        <label class="block text-sm font-semibold text-gray-900 mb-2">
-                            Jinsia <span class="text-red-500">*</span>
-                        </label>
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Jinsia <span class="text-red-500">*</span></label>
                         <div class="grid grid-cols-2 gap-3 mt-2">
-                            <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer transition-all duration-200">
+                            <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer">
                                 <input type="radio" name="gender" value="Mme" {{ old('gender', $member->gender) == 'Mme' ? 'checked' : '' }} required
                                        class="h-5 w-5 text-primary-600 focus:ring-primary-500 border-gray-300">
                                 <div class="ml-3 flex items-center">
@@ -141,7 +126,7 @@
                                     <span class="text-gray-700 font-medium">Mwanaume</span>
                                 </div>
                             </label>
-                            <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer transition-all duration-200">
+                            <label class="flex items-center p-3 border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer">
                                 <input type="radio" name="gender" value="Mke" {{ old('gender', $member->gender) == 'Mke' ? 'checked' : '' }} required
                                        class="h-5 w-5 text-primary-600 focus:ring-primary-500 border-gray-300">
                                 <div class="ml-3 flex items-center">
@@ -155,18 +140,14 @@
                         @enderror
                     </div>
 
-                    <!-- ID Number -->
                     <div>
-                        <label for="id_number" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Namba ya Kitambulisho
-                        </label>
+                        <label for="id_number" class="block text-sm font-semibold text-gray-900 mb-2">Namba ya Kitambulisho</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-id-card text-gray-400"></i>
                             </div>
                             <input type="text" id="id_number" name="id_number" value="{{ old('id_number', $member->id_number) }}"
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('id_number') border-red-500 @enderror"
-                                   placeholder="Namba ya kitambulisho">
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('id_number') border-red-500 @enderror">
                         </div>
                         @error('id_number')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
@@ -188,199 +169,193 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Phone -->
                     <div>
-                        <label for="phone" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Namba ya Simu <span class="text-red-500">*</span>
-                        </label>
+                        <label for="phone" class="block text-sm font-semibold text-gray-900 mb-2">Namba ya Simu <span class="text-red-500">*</span></label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-mobile-alt text-gray-400"></i>
                             </div>
                             <input type="tel" id="phone" name="phone" value="{{ old('phone', $member->phone) }}" required
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('phone') border-red-500 @enderror"
-                                   placeholder="0712345678">
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('phone') border-red-500 @enderror">
                         </div>
                         @error('phone')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Email -->
                     <div>
-                        <label for="email" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Barua pepe
-                        </label>
+                        <label for="email" class="block text-sm font-semibold text-gray-900 mb-2">Barua pepe</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-envelope text-gray-400"></i>
                             </div>
                             <input type="email" id="email" name="email" value="{{ old('email', $member->email) }}"
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('email') border-red-500 @enderror"
-                                   placeholder="email@example.com">
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('email') border-red-500 @enderror">
                         </div>
                         @error('email')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Address -->
                     <div class="md:col-span-2">
-                        <label for="address" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Anwani
-                        </label>
+                        <label for="address" class="block text-sm font-semibold text-gray-900 mb-2">Anwani</label>
                         <div class="relative">
                             <div class="absolute top-3 left-3">
                                 <i class="fas fa-map-marker-alt text-gray-400"></i>
                             </div>
                             <textarea id="address" name="address" rows="2"
-                                      class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('address') border-red-500 @enderror"
-                                      placeholder="Anwani kamili">{{ old('address', $member->address) }}</textarea>
+                                      class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('address') border-red-500 @enderror">{{ old('address', $member->address) }}</textarea>
                         </div>
                         @error('address')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- City -->
                     <div>
-                        <label for="city" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Jiji
-                        </label>
+                        <label for="city" class="block text-sm font-semibold text-gray-900 mb-2">Jiji</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-city text-gray-400"></i>
                             </div>
                             <input type="text" id="city" name="city" value="{{ old('city', $member->city) }}"
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('city') border-red-500 @enderror"
-                                   placeholder="Jiji">
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('city') border-red-500 @enderror">
                         </div>
                         @error('city')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Region -->
                     <div>
-                        <label for="region" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Mkoa
-                        </label>
+                        <label for="region" class="block text-sm font-semibold text-gray-900 mb-2">Mkoa</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-map text-gray-400"></i>
                             </div>
                             <input type="text" id="region" name="region" value="{{ old('region', $member->region) }}"
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('region') border-red-500 @enderror"
-                                   placeholder="Mkoa">
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('region') border-red-500 @enderror">
                         </div>
                         @error('region')
-                            <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Occupation -->
-                    <div>
-                        <label for="occupation" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Kazi
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-briefcase text-gray-400"></i>
-                            </div>
-                            <input type="text" id="occupation" name="occupation" value="{{ old('occupation', $member->occupation) }}"
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('occupation') border-red-500 @enderror"
-                                   placeholder="Kazi yako">
-                        </div>
-                        @error('occupation')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
                 </div>
             </div>
 
-            <!-- Christian Information Section -->
+            <!-- Student Information Section -->
             <div class="p-6">
                 <div class="flex items-center mb-6">
                     <div class="h-10 w-10 bg-primary-100 rounded-lg flex items-center justify-center mr-3">
-                        <i class="fas fa-church text-primary-600"></i>
+                        <i class="fas fa-graduation-cap text-primary-600"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-gray-900">Taarifa za Kikristo</h3>
-                        <p class="text-sm text-gray-600">Sasisha taarifa za uanachama na ibada</p>
+                        <h3 class="text-lg font-bold text-gray-900">Taarifa za Masomo</h3>
+                        <p class="text-sm text-gray-600">Sasisha taarifa za chuo na masomo</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Baptism Date -->
                     <div>
-                        <label for="baptism_date" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Tarehe ya Ubatizo
-                        </label>
+                        <label for="university" class="block text-sm font-semibold text-gray-900 mb-2">Chuo Kikuu / Taasisi</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-water text-gray-400"></i>
+                                <i class="fas fa-university text-gray-400"></i>
                             </div>
-                            <input type="date" id="baptism_date" name="baptism_date" value="{{ old('baptism_date', $member->baptism_date) }}"
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('baptism_date') border-red-500 @enderror">
+                            <input type="text" id="university" name="university" value="{{ old('university', $member->university) }}"
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('university') border-red-500 @enderror"
+                                   placeholder="Jina la chuo">
                         </div>
-                        @error('baptism_date')
+                        @error('university')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Confirmation Date -->
                     <div>
-                        <label for="confirmation_date" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Tarehe ya Uthibitisho
-                        </label>
+                        <label for="course_program" class="block text-sm font-semibold text-gray-900 mb-2">Kozi / Programu</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-hands-praying text-gray-400"></i>
+                                <i class="fas fa-book text-gray-400"></i>
                             </div>
-                            <input type="date" id="confirmation_date" name="confirmation_date" value="{{ old('confirmation_date', $member->confirmation_date) }}"
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('confirmation_date') border-red-500 @enderror">
+                            <select id="course_program" name="course_program" 
+                                    class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('course_program') border-red-500 @enderror">
+                                <option value="">Chagua Kozi ya IT</option>
+                                <option value="Computer Science" {{ old('course_program', $member->course_program) == 'Computer Science' ? 'selected' : '' }}>Computer Science</option>
+                                <option value="Information Technology" {{ old('course_program', $member->course_program) == 'Information Technology' ? 'selected' : '' }}>Information Technology</option>
+                                <option value="Software Engineering" {{ old('course_program', $member->course_program) == 'Software Engineering' ? 'selected' : '' }}>Software Engineering</option>
+                                <option value="Computer Engineering" {{ old('course_program', $member->course_program) == 'Computer Engineering' ? 'selected' : '' }}>Computer Engineering</option>
+                                <option value="Information Systems" {{ old('course_program', $member->course_program) == 'Information Systems' ? 'selected' : '' }}>Information Systems</option>
+                                <option value="Cybersecurity" {{ old('course_program', $member->course_program) == 'Cybersecurity' ? 'selected' : '' }}>Cybersecurity</option>
+                                <option value="Data Science" {{ old('course_program', $member->course_program) == 'Data Science' ? 'selected' : '' }}>Data Science</option>
+                                <option value="Artificial Intelligence" {{ old('course_program', $member->course_program) == 'Artificial Intelligence' ? 'selected' : '' }}>Artificial Intelligence</option>
+                                <option value="Network Engineering" {{ old('course_program', $member->course_program) == 'Network Engineering' ? 'selected' : '' }}>Network Engineering</option>
+                            </select>
                         </div>
-                        @error('confirmation_date')
+                        @error('course_program')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
 
-                    <!-- Membership Date -->
                     <div>
-                        <label for="membership_date" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Tarehe ya Ujumbe <span class="text-red-500">*</span>
-                        </label>
+                        <label for="year_of_study" class="block text-sm font-semibold text-gray-900 mb-2">Mwaka wa Masomo <span class="text-red-500">*</span></label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-layer-group text-gray-400"></i>
+                            </div>
+                            <select id="year_of_study" name="year_of_study" required
+                                    class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('year_of_study') border-red-500 @enderror">
+                                <option value="">Chagua Mwaka</option>
+                                @for($y = 1; $y <= 4; $y++)
+                                    <option value="{{ $y }}" {{ old('year_of_study', $member->year_of_study) == $y ? 'selected' : '' }}>Mwaka wa {{ $y }}</option>
+                                @endfor
+                            </select>
+                        </div>
+                        @error('year_of_study')
+                            <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="registration_number" class="block text-sm font-semibold text-gray-900 mb-2">Namba ya Usajili (Reg. No.)</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-hashtag text-gray-400"></i>
+                            </div>
+                            <input type="text" id="registration_number" name="registration_number" value="{{ old('registration_number', $member->registration_number) }}"
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('registration_number') border-red-500 @enderror">
+                        </div>
+                        @error('registration_number')
+                            <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="room_number" class="block text-sm font-semibold text-gray-900 mb-2">Namba ya Chumba (Hostel)</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-door-open text-gray-400"></i>
+                            </div>
+                            <input type="text" id="room_number" name="room_number" value="{{ old('room_number', $member->room_number) }}"
+                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('room_number') border-red-500 @enderror">
+                        </div>
+                        @error('room_number')
+                            <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="membership_year" class="block text-sm font-semibold text-gray-900 mb-2">Mwaka wa Kujiunga Fellowship</label>
                         <div class="relative">
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <i class="fas fa-calendar-check text-gray-400"></i>
                             </div>
-                            <input type="date" id="membership_date" name="membership_date" value="{{ old('membership_date', $member->membership_date) }}" required
-                                   class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('membership_date') border-red-500 @enderror">
-                        </div>
-                        @error('membership_date')
-                            <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Marital Status -->
-                    <div>
-                        <label for="marital_status" class="block text-sm font-semibold text-gray-900 mb-2">
-                            Hali ya Ndoa <span class="text-red-500">*</span>
-                        </label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <i class="fas fa-heart text-gray-400"></i>
-                            </div>
-                            <select id="marital_status" name="marital_status" required
-                                    class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('marital_status') border-red-500 @enderror">
-                                <option value="">Chagua Hali ya Ndoa</option>
-                                <option value="Hajaoa/Hajaolewa" {{ old('marital_status', $member->marital_status) == 'Hajaoa/Hajaolewa' ? 'selected' : '' }}>Hajaoa/Hajaolewa</option>
-                                <option value="Ameoa/Ameolewa" {{ old('marital_status', $member->marital_status) == 'Ameoa/Ameolewa' ? 'selected' : '' }}>Ameoa/Ameolewa</option>
-                                <option value="Mjane/Mgane" {{ old('marital_status', $member->marital_status) == 'Mjane/Mgane' ? 'selected' : '' }}>Mjane/Mgane</option>
-                                <option value="Talaka" {{ old('marital_status', $member->marital_status) == 'Talaka' ? 'selected' : '' }}>Talaka</option>
+                            <select id="membership_year" name="membership_year"
+                                    class="pl-10 w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-gray-900 @error('membership_year') border-red-500 @enderror">
+                                <option value="">Chagua Mwaka</option>
+                                @for($y = date('Y'); $y >= date('Y') - 5; $y--)
+                                    <option value="{{ $y }}" {{ old('membership_year', $member->membership_year) == $y ? 'selected' : '' }}>{{ $y }}</option>
+                                @endfor
                             </select>
                         </div>
-                        @error('marital_status')
+                        @error('membership_year')
                             <p class="mt-2 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p>
                         @enderror
                     </div>
@@ -396,9 +371,9 @@
                                     <div class="dot absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition"></div>
                                 </div>
                                 <div class="ml-3">
-                                    <span class="text-sm font-medium text-gray-900">Muumini Hai</span>
+                                    <span class="text-sm font-medium text-gray-900">Mwanafunzi Hai</span>
                                     <p class="text-xs text-gray-600 mt-1">
-                                        Weka kuwa hai ikiwa muumini bado anahudhuria kanisa
+                                        Weka kuwa hai ikiwa mwanafunzi bado anahudhuria fellowship
                                     </p>
                                 </div>
                             </label>
@@ -420,9 +395,7 @@
                 </div>
 
                 <div>
-                    <label for="notes" class="block text-sm font-semibold text-gray-900 mb-2">
-                        Maelezo (Hiari)
-                    </label>
+                    <label for="notes" class="block text-sm font-semibold text-gray-900 mb-2">Maelezo (Hiari)</label>
                     <div class="relative">
                         <div class="absolute top-3 left-3">
                             <i class="fas fa-edit text-gray-400"></i>
@@ -455,19 +428,17 @@
 </div>
 
 <style>
-    /* Toggle Switch Style */
     input:checked ~ .dot {
         transform: translateX(100%);
-        background-color: #360958;
+        background-color: #FF9B51;
     }
     input:checked ~ .block {
-        background-color: #360958;
+        background-color: #FF9B51;
     }
 </style>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Toggle switch functionality for is_active
         const isActiveCheckbox = document.getElementById('is_active');
         const toggleSwitch = isActiveCheckbox.parentElement.parentElement;
 
@@ -476,33 +447,20 @@
             const block = toggleSwitch.querySelector('.block');
 
             if (this.checked) {
-                dot.style.backgroundColor = '#360958';
-                block.style.backgroundColor = '#4c1d95';
+                dot.style.backgroundColor = '#FF9B51';
+                block.style.backgroundColor = '#E8853A';
             } else {
                 dot.style.backgroundColor = '#fff';
                 block.style.backgroundColor = '#d1d5db';
             }
         });
 
-        // Initialize toggle switch state
         if (isActiveCheckbox.checked) {
             const dot = toggleSwitch.querySelector('.dot');
             const block = toggleSwitch.querySelector('.block');
-            dot.style.backgroundColor = '#360958';
-            block.style.backgroundColor = '#4c1d95';
+            dot.style.backgroundColor = '#FF9B51';
+            block.style.backgroundColor = '#E8853A';
         }
-
-        // Format dates for better display
-        const dateInputs = document.querySelectorAll('input[type="date"]');
-        dateInputs.forEach(input => {
-            if (input.value) {
-                // Convert from database format to display format if needed
-                const date = new Date(input.value);
-                if (!isNaN(date.getTime())) {
-                    input.value = date.toISOString().split('T')[0];
-                }
-            }
-        });
     });
 </script>
 @endsection

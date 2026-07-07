@@ -16,7 +16,7 @@ class EventSeeder extends Seeder
     {
         // Get admin user dynamically
         $year = date('Y');
-        $adminUser = User::where('email', "KKKT-AGAPE-{$year}-0001@kkkt-agape.org")->first();
+        $adminUser = User::where('email', "CASFETA-{$year}-0001@casfeta.org")->first();
         $createdBy = $adminUser ? $adminUser->id : 1;
 
         $events = [

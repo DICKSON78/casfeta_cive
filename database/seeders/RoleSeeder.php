@@ -10,159 +10,143 @@ class RoleSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     * CASFETA Fellowship Roles: Mwenyekiti, Katibu, Mwanafunzi
      */
     public function run(): void
     {
         $roles = [
             [
-                'name' => 'Mwanachama',
-                'slug' => 'mwanachama',
-                'description' => 'Church Member - Limited view-only permissions',
+                'name' => 'Mwanafunzi',
+                'slug' => 'mwanachama', // Keep slug for compatibility
+                'description' => 'Student Member - Basic view permissions for fellowship activities',
                 'permissions' => [
-                    // View permissions only
                     'view_dashboard',
                     'view_events',
                     'view_own_profile',
                     'update_own_profile',
+                    'view_elimu',
+                    'create_elimu',
                 ],
             ],
             [
-                'name' => 'Mhasibu',
-                'slug' => 'mhasibu',
-                'description' => 'Accountant - Full financial management permissions',
+                'name' => 'Katibu',
+                'slug' => 'mhasibu', // Keep slug for compatibility
+                'description' => 'Secretary - Administrative and financial management',
                 'permissions' => [
-                    // Dashboard
                     'view_dashboard',
                     'view_analytics',
-
-                    // Income management
                     'view_incomes',
                     'create_incomes',
                     'update_incomes',
                     'delete_incomes',
                     'export_incomes',
-
-                    // Expense management
                     'view_expenses',
                     'create_expenses',
                     'update_expenses',
                     'delete_expenses',
                     'export_expenses',
-
-                    // Category management
                     'view_income_categories',
                     'create_income_categories',
                     'update_income_categories',
                     'delete_income_categories',
-
                     'view_expense_categories',
                     'create_expense_categories',
                     'update_expense_categories',
                     'delete_expense_categories',
-
-                    // Financial reports
                     'view_financial_reports',
                     'generate_financial_reports',
                     'export_financial_reports',
-
-                    // Requests
                     'view_requests',
                     'create_requests',
                     'update_requests',
-
-                    // Events (view only)
                     'view_events',
-
-                    // Members (view only)
+                    'create_events',
+                    'update_events',
                     'view_members',
-
-                    // Profile
+                    'create_members',
+                    'update_members',
+                    'view_attendance',
+                    'create_attendance',
+                    'update_attendance',
+                    'view_contributions',
+                    'create_contributions',
+                    'update_contributions',
+                    'view_elimu',
+                    'create_elimu',
+                    'approve_elimu',
                     'view_own_profile',
                     'update_own_profile',
                 ],
             ],
             [
-                'name' => 'Mchungaji',
-                'slug' => 'mchungaji',
-                'description' => 'Pastor - Full administrative permissions for everything',
+                'name' => 'Mwenyekiti',
+                'slug' => 'mchungaji', // Keep slug for compatibility
+                'description' => 'Chairperson - Full administrative permissions for CASFETA fellowship',
                 'permissions' => [
-                    // Dashboard
                     'view_dashboard',
                     'view_analytics',
-
-                    // Income management
                     'view_incomes',
                     'create_incomes',
                     'update_incomes',
                     'delete_incomes',
                     'export_incomes',
-
-                    // Expense management
                     'view_expenses',
                     'create_expenses',
                     'update_expenses',
                     'delete_expenses',
                     'export_expenses',
-
-                    // Category management
                     'view_income_categories',
                     'create_income_categories',
                     'update_income_categories',
                     'delete_income_categories',
-
                     'view_expense_categories',
                     'create_expense_categories',
                     'update_expense_categories',
                     'delete_expense_categories',
-
-                    // Financial reports
                     'view_financial_reports',
                     'generate_financial_reports',
                     'export_financial_reports',
-
-                    // Member management
                     'view_members',
                     'create_members',
                     'update_members',
                     'delete_members',
                     'export_members',
-
-                    // User management
                     'view_users',
                     'create_users',
                     'update_users',
                     'delete_users',
-
-                    // Role management
                     'view_roles',
                     'create_roles',
                     'update_roles',
                     'delete_roles',
-
-                    // Event management
                     'view_events',
                     'create_events',
                     'update_events',
                     'delete_events',
-
-                    // Request management
                     'view_requests',
                     'create_requests',
                     'update_requests',
                     'delete_requests',
                     'approve_requests',
                     'reject_requests',
-
-                    // Settings management
+                    'view_attendance',
+                    'create_attendance',
+                    'update_attendance',
+                    'delete_attendance',
+                    'view_contributions',
+                    'create_contributions',
+                    'update_contributions',
+                    'delete_contributions',
+                    'view_elimu',
+                    'create_elimu',
+                    'update_elimu',
+                    'delete_elimu',
+                    'approve_elimu',
                     'view_settings',
                     'update_settings',
-
-                    // System administration
                     'access_system_settings',
                     'view_audit_logs',
                     'manage_backup',
-
-                    // Profile
                     'view_own_profile',
                     'update_own_profile',
                 ],
@@ -171,11 +155,11 @@ class RoleSeeder extends Seeder
 
         foreach ($roles as $roleData) {
             Role::updateOrCreate(
-                ['slug' => $roleData['slug']],
+                ['name' => $roleData['name']],
                 $roleData
             );
         }
 
-        $this->command->info('Roles seeded successfully!');
+        $this->command->info('CASFETA Roles seeded successfully!');
     }
 }

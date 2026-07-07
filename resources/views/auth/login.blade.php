@@ -7,15 +7,15 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>Login - KKKT Agape</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/kkkt_logo.png') }}">
+    <title>Login - CASFETA Fellowship</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/casfeta.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <style>
         :root {
-            --primary: #360958;
-            --secondary: #efc120;
+            --primary: #FF9B51;
+            --secondary: #FFD4A8;
         }
 
         body {
@@ -37,18 +37,18 @@
         }
 
         .btn-primary {
-            background: #360958;
+            background: #FF9B51;
             transition: all 0.2s;
         }
 
         .btn-primary:hover {
-            background: #2a0745;
+            background: #E8853A;
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(54, 9, 88, 0.3);
         }
 
         .input-focus:focus {
-            border-color: #360958;
+            border-color: #FF9B51;
             box-shadow: 0 0 0 3px rgba(54, 9, 88, 0.2);
         }
 
@@ -112,7 +112,7 @@
         .login-progress-bar {
             height: 100%;
             width: 0%;
-            background: linear-gradient(90deg, #360958, #efc120, #360958);
+            background: linear-gradient(90deg, #FF9B51, #FFD4A8, #FF9B51);
             background-size: 200% 100%;
             animation: progressGradient 1.5s ease infinite;
             transition: width 0.3s ease;
@@ -146,11 +146,11 @@
         <!-- Logo and Title -->
         <div class="text-center mb-8">
             <div class="flex justify-center items-center mb-4">
-                <img src="{{ asset('images/kkkt_logo.png') }}" alt="KKKT Agape Logo" class="w-40 h-40 object-contain">
+                <img src="{{ asset('images/casfeta.png') }}" alt="CASFETA Logo" class="w-40 h-40 object-contain">
             </div>
-            <span class="text-2xl font-bold text-purple-600 my-2 block">KKKT AGAPE</span>
+            <span class="text-2xl font-bold" style="color: #FF9B51;">CASFETA</span>
             <h1 class="text-2xl font-bold text-gray-800">Karibu Tena</h1>
-            <p class="text-gray-600 mt-2">Ingia kwenye akaunti yako ya Kanisa</p>
+            <p class="text-gray-600 mt-2">Ingia kwenye akaunti yako ya Fellowship</p>
         </div>
 
         <!-- Display Errors -->
@@ -181,20 +181,17 @@
                     </div>
                     <input id="email" name="email" type="text" required value="{{ old('email') }}"
                            class="pl-10 input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none transition bg-white text-gray-800"
-                           placeholder="KKKT-AGAPE-2025-0001 au barua@pepe.com">
+                           placeholder="CASFETA-2026-0001 au barua@pepe.com">
                 </div>
                 @error('email')
                     <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                 @enderror
-                <p class="text-xs text-gray-500 mt-1">
-                    <i class="fas fa-info-circle"></i> Wanachama wanatumia namba yao ya kadi kuingia mfumoni
-                </p>
-            </div>
+                            </div>
 
             <div>
                 <div class="flex justify-between items-center mb-1">
                     <label for="password" class="block text-sm font-medium text-gray-700">Nenosiri</label>
-                    <a href="#" onclick="openModal('forgot-password-modal')" class="text-sm text-purple-600 hover:text-purple-700 focus:outline-none">
+                    <a href="#" onclick="openModal('forgot-password-modal')" class="text-sm text-orange-500 hover:text-orange-600 focus:outline-none">
                         Umesahau nenosiri?
                     </a>
                 </div>
@@ -214,7 +211,7 @@
             <div class="flex items-center justify-between">
                 <div class="flex items-center">
                     <input id="remember_me" name="remember" type="checkbox"
-                           class="h-4 w-4 text-purple-600 focus:ring-purple-600 border-gray-300 rounded bg-white">
+                           class="h-4 w-4 text-orange-500 focus:ring-purple-600 border-gray-300 rounded bg-white">
                     <label for="remember_me" class="ml-2 block text-sm text-gray-900">Nikumbuke</label>
                 </div>
             </div>
@@ -223,13 +220,6 @@
                 <i class="fas fa-sign-in-alt mr-2"></i> Ingia
             </button>
         </form>
-
-        <!-- Sign Up Link -->
-        <div class="flex items-center justify-center my-6">
-            <h2 class="text-gray-500">Huna akaunti?
-                <a href="{{ route('register') }}" class="text-purple-600 hover:text-purple-700 font-medium">Jiandikishe hapa</a>
-            </h2>
-        </div>
 
     </div>
 
@@ -241,7 +231,7 @@
             </button>
             <div class="text-center mb-6">
                 <div class="flex justify-center items-center mb-4">
-                    <img src="{{ asset('images/kkkt_logo.png') }}" alt="KKKT Agape Logo" class="w-16 h-16 object-contain">
+                    <img src="{{ asset('images/casfeta.png') }}" alt="CASFETA Logo" class="w-16 h-16 object-contain">
                 </div>
                 <h2 class="text-2xl font-bold text-gray-800">Weka Upya Nenosiri</h2>
                 <p class="text-gray-600 mt-2">Weka barua pepe yako kupokea kiungo cha kuweka upya nenosiri</p>
@@ -280,8 +270,8 @@
 
             <!-- Church Contact Info -->
             @php
-                $churchPhone = \App\Models\Setting::get('church_phone', '+255 XXX XXX XXX');
-                $churchEmail = \App\Models\Setting::get('church_email', 'info@kkkt-agape.org');
+                $churchPhone = \App\Models\Setting::get('fellowship_phone', '+255 XXX XXX XXX');
+                $churchEmail = \App\Models\Setting::get('fellowship_email', 'info@casfeta.org');
             @endphp
             <div class="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
                 <p class="text-xs font-semibold text-gray-800 mb-1">Msaada wa Ziada</p>
@@ -298,7 +288,7 @@
 
             <div class="mt-4 text-center text-sm text-gray-500">
                 Unakumbuka nenosiri lako?
-                <a href="#" onclick="closeModal('forgot-password-modal')" class="text-purple-600 hover:text-purple-700 focus:outline-none">
+                <a href="#" onclick="closeModal('forgot-password-modal')" class="text-orange-500 hover:text-orange-600 focus:outline-none">
                     Ingia
                 </a>
             </div>
@@ -313,7 +303,7 @@
             </div>
             <h3 id="loginAlertTitle" class="text-xl font-bold text-gray-900 mb-2">Imefanikiwa!</h3>
             <p id="loginAlertMessage" class="text-gray-600 mb-6">Ujumbe hapa</p>
-            <button onclick="closeModal('loginAlertModal')" class="w-full px-5 py-2.5 text-sm font-medium text-white bg-purple-600 rounded-lg hover:bg-purple-700 transition-all">
+            <button onclick="closeModal('loginAlertModal')" class="w-full px-5 py-2.5 text-sm font-medium text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-all">
                 <i class="fas fa-check mr-2"></i>Sawa, Nimeelewa
             </button>
         </div>

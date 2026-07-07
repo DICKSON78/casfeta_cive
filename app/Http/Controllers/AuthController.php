@@ -41,8 +41,30 @@ class AuthController extends Controller
         $login = trim($request->input('email'));
 
         // Determine login method and get correct email for authentication
-        if (preg_match('/^KKKT-AGAPE-\d{4}-\d{4}$/i', $login)) {
-            // Input is member number - use it directly as email (new format)
+        if (preg_match('/^CASFETA-\d{4}-\d{4}$/i', $login)) {
+            // Input is CASFETA member number - convert to email format
+            $memberNumber = strtoupper($login);
+            $email = $memberNumber . '@casfeta.org';
+            $user = User::where('email', $email)->first();
+
+            if ($user) {
+                $credentials['email'] = $user->email;
+            } else {
+                $credentials['email'] = $email; // Will fail but with correct error
+            }
+        } elseif (preg_match('/^T\d{2}-03-\d{4}$/i', $login)) {
+            // Input is UDOM CIVE/TYY member number - convert to email format
+            $memberNumber = strtoupper($login);
+            $email = $memberNumber . '@casfeta.org';
+            $user = User::where('email', $email)->first();
+
+            if ($user) {
+                $credentials['email'] = $user->email;
+            } else {
+                $credentials['email'] = $email; // Will fail but with correct error
+            }
+        } elseif (preg_match('/^KKKT-AGAPE-\d{4}-\d{4}$/i', $login)) {
+            // Input is old KKKT-AGAPE member number - use it directly as email (legacy format)
             // Also check for legacy users with @kkkt-agape.org format
             $memberNumber = strtoupper($login);
             $user = User::where('email', $memberNumber)->first();
@@ -257,47 +279,29 @@ class AuthController extends Controller
             'first_name' => 'required|string|max:255',
             'middle_name' => 'nullable|string|max:255',
             'last_name' => 'required|string|max:255',
-            'date_of_birth' => 'required|date|before:today',
             'gender' => 'required|in:Mme,Mke',
-            'id_number' => 'nullable|string|size:20|regex:/^[0-9]+$/',
+            'church' => 'required|string|max:100',
 
             // Contact Information
             'phone' => 'required|string|max:20|unique:members,phone',
             'email' => 'nullable|email|max:255|unique:users,email',
-            'address' => 'nullable|string|max:500',
-            'house_number' => 'nullable|string|max:50',
-            'block_number' => 'nullable|string|max:50',
-            'city' => 'nullable|string|max:100',
-            'region' => 'nullable|string|max:100',
 
-            // Christian Information
-            'jumuiya_id' => 'required|exists:jumuiyas,id',
-            'baptism_date' => 'nullable|date',
-            'confirmation_date' => 'nullable|date',
-            'marital_status' => 'required|string|max:50',
-            'special_group' => 'nullable|string|max:255',
-            'occupation' => 'nullable|string|max:255',
-            'church_elder' => 'nullable|string|max:255',
-
-            // Family Information
-            'spouse_name' => 'nullable|string|max:255',
-            'spouse_phone' => 'nullable|string|max:20',
-            'neighbor_name' => 'nullable|string|max:255',
-            'neighbor_phone' => 'nullable|string|max:20',
+            // Academic Information
+            'year_of_study' => 'required|integer|in:1,2,3,4',
+            'course_program' => 'nullable|string|max:255',
+            'university' => 'nullable|string|max:255',
+            'room_number' => 'nullable|string|max:100',
+            'jumuiya_id' => 'nullable|exists:jumuiyas,id',
         ], [
             'first_name.required' => 'Jina la kwanza linahitajika',
             'last_name.required' => 'Jina la mwisho linahitajika',
             'phone.required' => 'Namba ya simu inahitajika',
             'phone.unique' => 'Namba hii ya simu imeshasajiliwa',
             'email.unique' => 'Barua pepe hii imeshasajiliwa',
-            'date_of_birth.required' => 'Tarehe ya kuzaliwa inahitajika',
-            'date_of_birth.before' => 'Tarehe ya kuzaliwa lazima iwe kabla ya leo',
             'gender.required' => 'Jinsia inahitajika',
-            'marital_status.required' => 'Hali ya ndoa inahitajika',
-            'jumuiya_id.required' => 'Tafadhali chagua jumuiya',
-            'jumuiya_id.exists' => 'Jumuiya uliyochagua haipo',
-            'id_number.size' => 'Namba ya NIDA lazima iwe na tarakimu 20 haswa',
-            'id_number.regex' => 'Namba ya NIDA lazima iwe na tarakimu tu (0-9)',
+            'church.required' => 'Tafadhali chagua kanisa',
+            'year_of_study.required' => 'Tafadhali chagua mwaka wa masomo',
+            'jumuiya_id.exists' => 'Seli uliyochagua haipo',
         ]);
 
         // Capitalize names properly (Title Case)
@@ -307,23 +311,20 @@ class AuthController extends Controller
 
         // Generate member number automatically
         $year = date('Y');
-        $lastMember = Member::whereYear('created_at', $year)
+        $lastMember = Member::where('member_number', 'like', "CASFETA-{$year}-%")
             ->orderBy('id', 'desc')
             ->first();
 
-        if ($lastMember && $lastMember->member_number) {
-            $sequence = intval(substr($lastMember->member_number, -4)) + 1;
-        } else {
-            $sequence = 1;
+        $sequence = 1;
+        if ($lastMember) {
+            $parts = explode('-', $lastMember->member_number);
+            $sequence = isset($parts[2]) ? intval($parts[2]) + 1 : 1;
         }
 
-        $memberNumber = 'KKKT-AGAPE-' . $year . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
-
-        // Generate envelope number
-        $envelopeNumber = Member::generateEnvelopeNumber();
+        $memberNumber = 'CASFETA-' . $year . '-' . str_pad($sequence, 4, '0', STR_PAD_LEFT);
 
         // Get or create member role
-        $memberRole = Role::where('name', 'Mwanachama')->first();
+        $memberRole = Role::where('slug', 'mwanafunzi')->orWhere('slug', 'mwanachama')->first();
 
         // Use member number as login identifier (stored in email field)
         // Real email is stored only in member table
@@ -335,59 +336,46 @@ class AuthController extends Controller
         // Build full name with proper capitalization
         $fullName = $firstName . ($middleName ? ' ' . $middleName : '') . ' ' . $lastName;
 
-        // Create user account (inactive until approved)
+        // Create user account (active immediately)
         $user = User::create([
             'name' => $fullName,
             'email' => $loginEmail, // Member number as login identifier
             'password' => Hash::make($autoPassword),
             'password_changed' => false, // Default password - user must change it
-            'role_id' => $memberRole ? $memberRole->id : null,
-            'is_active' => false, // Inactive until admin approves
+            'role_id' => $memberRole?->id,
+            'is_active' => true, // Active immediately
         ]);
 
-        // Create member record with all fields (using capitalized names)
-        $member = Member::create([
+        // Create member record with student fields
+        Member::create([
             'member_number' => $memberNumber,
-            'envelope_number' => $envelopeNumber,
             'first_name' => $firstName,
             'middle_name' => $middleName,
             'last_name' => $lastName,
-            'date_of_birth' => $validated['date_of_birth'],
             'gender' => $validated['gender'],
-            'id_number' => $validated['id_number'] ?? null,
+            'church' => $validated['church'],
             'phone' => $validated['phone'],
             'email' => $validated['email'] ?? null,
-            'address' => $validated['address'] ?? null,
-            'house_number' => $validated['house_number'] ?? null,
-            'block_number' => $validated['block_number'] ?? null,
-            'city' => $validated['city'] ?? null,
-            'region' => $validated['region'] ?? null,
-            'jumuiya_id' => $validated['jumuiya_id'],
-            'baptism_date' => $validated['baptism_date'] ?? null,
-            'confirmation_date' => $validated['confirmation_date'] ?? null,
-            'marital_status' => $validated['marital_status'],
-            'special_group' => $validated['special_group'] ?? null,
-            'occupation' => $validated['occupation'] ?? null,
-            'church_elder' => $validated['church_elder'] ?? null,
-            'spouse_name' => $validated['spouse_name'] ?? null,
-            'spouse_phone' => $validated['spouse_phone'] ?? null,
-            'neighbor_name' => $validated['neighbor_name'] ?? null,
-            'neighbor_phone' => $validated['neighbor_phone'] ?? null,
-            'membership_date' => now(),
-            'is_active' => false, // Inactive until admin approves
+            'year_of_study' => $validated['year_of_study'],
+            'course_program' => $validated['course_program'] ?? null,
+            'university' => $validated['university'] ?? null,
+            'room_number' => $validated['room_number'] ?? null,
+            'membership_year' => date('Y'),
+            'jumuiya_id' => $validated['jumuiya_id'] ?? null,
+            'is_active' => true, // Active immediately
             'user_id' => $user->id,
         ]);
 
-        $loginInfo = 'Unaweza kuingia kwa kutumia namba yako ya kadi: ' . $memberNumber;
+        $loginInfo = 'Unaweza kuingia kwa kutumia namba yako: ' . $memberNumber;
         if (!empty($validated['email'])) {
             $loginInfo .= ' au barua pepe yako: ' . $validated['email'];
         }
 
         return redirect()->route('login')->with('success',
-            'Usajili umefanikiwa! Namba yako ya muumini ni: ' . $memberNumber . '. ' .
-            'Nenosiri lako ni: ' . $autoPassword . ' (jina "' . $lastName . '" kwa herufi ndogo). ' .
-            $loginInfo . '. ' .
-            'MUHIMU: Akaunti yako bado haijaidhinishwa. Tafadhali subiri msimamizi wa kanisa aidhinishe akaunti yako kabla ya kuweza kuingia kwenye mfumo.'
+            "Usajili umefanikiwa! Namba yako ya mwanafunzi ni: {$memberNumber}. " .
+            "Nenosiri lako ni: {$autoPassword} (jina \"{$lastName}\" kwa herufi ndogo). " .
+            "{$loginInfo}. " .
+            "Unaweza kuingia sasa hivi!"
         );
     }
 }
